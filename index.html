@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reihenfolge: Wichtig oder egal? · Kombinatorik anschaulich</title>
+<meta name="description" content="Interaktive Lernseite zu der einen Frage in der Kombinatorik: Wann ist die Reihenfolge wichtig (Permutation) und wann ist sie egal (Kombination)? Mit Tausch-Test, Zwillings-Vergleichen, Zusammenklapp-Labor und Trainings-Arena.">
+<meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e12" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2317181c'/%3E%3Ctext x='32' y='44' font-family='sans-serif' font-weight='800' font-size='34' text-anchor='middle' fill='%23f6c46e'%3E%E2%87%84%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  try { var t = JSON.parse(localStorage.getItem("reihenfolge:theme")); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="topbar">
+  <a class="brand" href="#start" aria-label="Reihenfolge, zum Anfang">
+    <span class="brand-mark" aria-hidden="true">⇄</span>
+    <span class="brand-name">Reihenfolge?</span>
+  </a>
+  <span class="spacer"></span>
+  <a class="progress-pill" href="#arena" title="Gelöste Aufgaben in der Trainings-Arena">
+    <span class="ring" data-progress-ring aria-hidden="true"></span>
+    <span><span class="pill-label">Training </span><span data-progress-count>0/12</span></span>
+  </a>
+  <button class="icon-btn" id="theme-btn" type="button" aria-label="Dunkles Design einschalten" aria-pressed="false">
+    <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+  <button class="icon-btn" id="menu-btn" type="button" aria-label="Inhaltsverzeichnis" aria-expanded="false" aria-controls="toc">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Inhalt">
+    <p class="eyebrow">Kombinatorik</p>
+    <ol>
+      <li><a href="#tauschtest"><span class="no">1</span>Der Tausch-Test</a></li>
+      <li><a href="#zwillinge"><span class="no">2</span>Fast gleich – ganz anders</a></li>
+      <li><a href="#zusammenklappen"><span class="no">3</span>Warum werden es weniger?</a></li>
+      <li><a href="#fallen"><span class="no">4</span>Die 3 häufigsten Fallen</a></li>
+      <li><a href="#spickzettel"><span class="no">5</span>Von der Frage zur Formel</a></li>
+      <li><a href="#arena"><span class="no">6</span>Trainings-Arena (12 Aufgaben)</a></li>
+    </ol>
+  </nav>
+
+  <main class="content" id="inhalt">
+
+    <!-- ================================================================ HERO -->
+    <section class="hero" id="start">
+      <div class="hero-text">
+        <p class="eyebrow">Statistik 1 · Kombinatorik · B02-combin</p>
+        <h1>Reihenfolge: <span class="mark-imp">wichtig</span> oder <span class="mark-eq">egal</span>?</h1>
+        <p class="lead">Fast jeder Fehler in der Kombinatorik passiert bei dieser einen Frage. Dabei brauchst du dafür kein Bauchgefühl, sondern genau <b>einen simplen Trick</b>: den <b>Tausch-Test</b>.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#tauschtest">Zum Tausch-Test →</a>
+          <a class="btn" href="#arena">Direkt trainieren (12 Aufgaben)</a>
+        </div>
+        <p class="small muted">Passend zu B02-combin (Folien 51–72), Übungsblatt 7 und Übungsblatt 8.</p>
+      </div>
+
+      <!-- Sofort-Demo im Hero -->
+      <div class="widget" id="hero-demo">
+        <div class="w-head">
+          <h3>Probier’s direkt aus! <span class="w-badge">1 Klick</span></h3>
+          <p class="w-sub">Tausche Anna und Ben. Bekommst du etwas <b>anderes</b> oder genau <b>dasselbe</b>?</p>
+        </div>
+        <div class="w-controls">
+          <div class="seg" id="hero-mode">
+            <button type="button" data-v="podium" aria-pressed="true">🏆 Podium (1. &amp; 2. Platz)</button>
+            <button type="button" data-v="team" aria-pressed="false">🎒 2er-Team (im selben Sack)</button>
+          </div>
+        </div>
+        <div class="swap-stage">
+          <div id="hero-visual"></div>
+          <div style="display:flex;justify-content:center">
+            <button class="btn btn-hi btn-sm" id="hero-swap" type="button">⇄ Anna &amp; Ben vertauschen!</button>
+          </div>
+          <div class="verdict" id="hero-verdict" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ 1 TAUSCH-TEST -->
+    <section class="chapter" id="tauschtest">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>1</b> Der eine Trick</span>
+        <h2>Der Tausch-Test: In 3 Sekunden sicher wissen</h2>
+      </div>
+      <div class="prose">
+        <p>Statt zu raten, mach immer genau diese zwei Schritte im Kopf:</p>
+      </div>
+      <div class="callout callout-merk">
+        <p class="callout-title">Merksatz · Der Tausch-Test</p>
+        <ol style="padding-left:1.25rem;display:grid;gap:0.3rem">
+          <li><b>Schreib dir ein einzelnes, konkretes Beispiel-Ergebnis auf</b> (z. B. mit echten Namen, Zahlen oder Buchstaben).</li>
+          <li><b>Vertausche zwei Elemente darin</b> und frag dich: <i>„Ist das jetzt ein <b>anderes</b> Ergebnis – oder genau <b>dasselbe</b>?“</i></li>
+        </ol>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.35rem">
+          <span class="pill pill-imp">≠ Anderes Ergebnis → Reihenfolge WICHTIG (Permutation)</span>
+          <span class="pill pill-eq">= Dasselbe Ergebnis → Reihenfolge EGAL (Kombination)</span>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p><b>Das beste Bild dazu:</b> Frag dich, ob die Plätze <b>Namensschilder</b> haben (wie „1. Platz / 2. Platz“, „Dekan / Prodekan“, „1. Stelle / 2. Stelle der PIN“) – oder ob alles einfach in <b>einen gemeinsamen Sack</b> fällt (wie „eine Gruppe“, „Lottokugeln“, „Karten auf der Hand“).</p>
+      </div>
+
+      <!-- Interaktives Tausch-Labor -->
+      <div class="widget" id="tausch-lab">
+        <div class="w-head">
+          <h3>Das Tausch-Labor <span class="w-badge">6 Beispiele zum Testen</span></h3>
+          <p class="w-sub">Wähle eine Situation aus und klick auf <b>„Vertauschen“</b>. Schau genau, ob die Plätze Schilder haben oder ob alles im selben Sack landet.</p>
+        </div>
+        <div class="w-controls">
+          <div class="seg" id="lab-scenes"></div>
+        </div>
+        <div class="swap-stage">
+          <p id="lab-prompt" style="font-weight:700"></p>
+          <div id="lab-visual"></div>
+          <div style="display:flex;justify-content:center;gap:0.5rem;flex-wrap:wrap">
+            <button class="btn btn-hi" id="lab-swap-btn" type="button">⇄ Zwei Elemente vertauschen!</button>
+          </div>
+          <div class="compare-bar" id="lab-compare" aria-live="polite"></div>
+          <div class="verdict" id="lab-verdict" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ 2 ZWILLINGE -->
+    <section class="chapter" id="zwillinge">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>2</b> Direkter Vergleich</span>
+        <h2>Fast derselbe Satz – ganz andere Antwort!</h2>
+      </div>
+      <div class="prose">
+        <p>Am besten lernt dein Gehirn den Unterschied an <b>Zwillings-Aufgaben</b>: zweimal fast dieselbe Geschichte, aber ein kleines Detail ändert alles. Schau dir die vier wichtigsten Paare an – das erste kennst du fast genauso von <b>Übungsblatt 8, Aufgabe 35</b>!</p>
+      </div>
+
+      <div class="twin-grid">
+        <div class="twin-pair">
+          <div class="twin-title"><span>Zwilling 1: Professoren auswählen</span><span class="small muted">wie Blatt 8, Aufgabe 35</span></div>
+          <div class="twin-card is-imp">
+            <span class="pill pill-imp" style="width:fit-content">Reihenfolge WICHTIG</span>
+            <h4>Dekan, Prodekan &amp; Studiendekan wählen</h4>
+            <p class="small">Jeder der 3 Plätze hat ein <b>eigenes Amt</b> (Namensschild!).</p>
+            <div class="twin-proof"><b>Tausch-Test:</b> (Müller = Dekan, Maier = Prodekan) <b>≠</b> (Maier = Dekan, Müller = Prodekan). Anderes Ergebnis!</div>
+          </div>
+          <div class="twin-card is-eq">
+            <span class="pill pill-eq" style="width:fit-content">Reihenfolge EGAL</span>
+            <h4>Eine 3er-Planungsgruppe bilden</h4>
+            <p class="small">Alle 3 sitzen gleichberechtigt am selben Tisch (<b>ein Sack</b>).</p>
+            <div class="twin-proof"><b>Tausch-Test:</b> {Müller, Maier, Klein} <b>=</b> {Maier, Müller, Klein}. Exakt dieselbe Gruppe!</div>
+          </div>
+        </div>
+
+        <div class="twin-pair">
+          <div class="twin-title"><span>Zwilling 2: Zwei Würfel werfen</span><span class="small muted">wie B01 Folie 45 &amp; B02 Folie 71</span></div>
+          <div class="twin-card is-imp">
+            <span class="pill pill-imp" style="width:fit-content">Reihenfolge WICHTIG</span>
+            <h4>Ein roter und ein blauer Würfel</h4>
+            <p class="small">Du kannst die Würfel <b>unterscheiden</b> (Etikett: „rot“ und „blau“).</p>
+            <div class="twin-proof"><b>Tausch-Test:</b> (Rot 2, Blau 5) <b>≠</b> (Rot 5, Blau 2). Zwei verschiedene Ausgänge!</div>
+          </div>
+          <div class="twin-card is-eq">
+            <span class="pill pill-eq" style="width:fit-content">Reihenfolge EGAL</span>
+            <h4>Zwei identische weiße Würfel gleichzeitig</h4>
+            <p class="small">Die Würfel sind <b>nicht unterscheidbar</b> – du siehst nur die Augen.</p>
+            <div class="twin-proof"><b>Tausch-Test:</b> [2, 5] <b>=</b> [5, 2]. Du merkst gar nicht, welcher Würfel was war!</div>
+          </div>
+        </div>
+
+        <div class="twin-pair">
+          <div class="twin-title"><span>Zwilling 3: Sport-Wettkampf</span><span class="small muted">wie Pferderennen, B02 Folie 58</span></div>
+          <div class="twin-card is-imp">
+            <span class="pill pill-imp" style="width:fit-content">Reihenfolge WICHTIG</span>
+            <h4>Gold, Silber und Bronze vergeben</h4>
+            <p class="small">Platz 1, Platz 2 und Platz 3 sind <b>verschiedene Medaillen</b>.</p>
+            <div class="twin-proof"><b>Tausch-Test:</b> (1. Lena, 2. Tom) <b>≠</b> (1. Tom, 2. Lena). Lena wäre nicht begeistert!</div>
+          </div>
+          <div class="twin-card is-eq">
+            <span class="pill pill-eq" style="width:fit-content">Reihenfolge EGAL</span>
+            <h4>Die besten 3 kommen weiter ins Finale</h4>
+            <p class="small">Hauptsache dabei! Alle 3 bekommen dasselbe Ticket (<b>ein Sack</b>).</p>
+            <div class="twin-proof"><b>Tausch-Test:</b> {Lena, Tom, Ali} <b>=</b> {Tom, Lena, Ali}. Dieselben 3 im Finale!</div>
+          </div>
+        </div>
+
+        <div class="twin-pair">
+          <div class="twin-title"><span>Zwilling 4: Buchstaben / Karten</span><span class="small muted">wie Initialen, Blatt 7, A31</span></div>
+          <div class="twin-card is-imp">
+            <span class="pill pill-imp" style="width:fit-content">Reihenfolge WICHTIG</span>
+            <h4>Ein 3-Buchstaben-Passwort oder Initialen</h4>
+            <p class="small">1., 2. und 3. Position sind <b>fest geordnet</b>.</p>
+            <div class="twin-proof"><b>Tausch-Test:</b> „GA“ <b>≠</b> „AG“. Ein anderes Wort, ein anderes Passwort!</div>
+          </div>
+          <div class="twin-card is-eq">
+            <span class="pill pill-eq" style="width:fit-content">Reihenfolge EGAL</span>
+            <h4>3 Buchstabensteine aus dem Scrabble-Beutel</h4>
+            <p class="small">Sie liegen erstmal nur als <b>Vorrat</b> auf deiner Bank.</p>
+            <div class="twin-proof"><b>Tausch-Test:</b> {G, A, L} <b>=</b> {A, L, G}. Dieselben Steine in der Hand!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ 3 ZUSAMMENKLAPPEN -->
+    <section class="chapter" id="zusammenklappen">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>3</b> Zum Anschauen</span>
+        <h2>Warum werden es weniger, wenn die Reihenfolge egal ist?</h2>
+      </div>
+      <div class="prose">
+        <p>Schau dir direkt an, was beim Wechsel von <b>„wichtig“</b> auf <b>„egal“</b> mit allen Möglichkeiten passiert (genau wie in <b>B02-combin, Folie 53 und 62</b>): Alle Ergebnisse, die nur umgestellt sind, <b>klappen zu einem einzigen zusammen</b>.</p>
+      </div>
+
+      <div class="widget" id="collapse-lab">
+        <div class="w-head">
+          <h3>Das Zusammenklapp-Labor <span class="w-badge">Folie 53 &amp; 62 live</span></h3>
+          <p class="w-sub">Erst siehst du alle geordneten Ergebnisse (Reihenfolge wichtig). Klick dann auf <b>„Reihenfolge egal machen“</b> und schau, was wegfällt!</p>
+        </div>
+        <div class="w-controls">
+          <div class="seg" id="col-preset">
+            <button type="button" data-v="3-2-0" aria-pressed="true">3 Kugeln, 2 ziehen (ohne Wdh.)</button>
+            <button type="button" data-v="3-3-0" aria-pressed="false">3 Kugeln, alle 3 (ohne Wdh.)</button>
+            <button type="button" data-v="4-2-0" aria-pressed="false">4 Kugeln, 2 ziehen (ohne Wdh.)</button>
+            <button type="button" data-v="3-2-1" aria-pressed="false">3 Kugeln, 2 ziehen (MIT Wdh. · Folie 53)</button>
+          </div>
+        </div>
+        <div class="w-controls">
+          <button class="btn btn-primary" id="col-toggle" type="button">⇄ Reihenfolge egal machen (Doppelte zusammenklappen)</button>
+        </div>
+        <div class="collapse-summary" id="col-summary" aria-live="polite"></div>
+        <div class="groups-grid" id="col-groups"></div>
+        <div class="callout callout-tip" id="col-explain"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ 4 FALLEN -->
+    <section class="chapter" id="fallen">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>4</b> Typische Stolpersteine</span>
+        <h2>Die 3 häufigsten Fallen (und wie du sie vermeidest)</h2>
+      </div>
+
+      <div class="trap-grid">
+        <div class="trap-card">
+          <span class="pill pill-hi" style="width:fit-content">Falle 1 · Die häufigste!</span>
+          <div class="trap-myth">„Aber beim Lotto werden die Kugeln doch NACHEINANDER gezogen – dann ist die Reihenfolge doch wichtig?!“</div>
+          <p class="trap-truth"><b>Nein!</b> Es ist komplett egal, ob etwas nacheinander oder gleichzeitig passiert. Es zählt <b>nur das Endergebnis</b>, das am Schluss gewertet wird. Beim Lotto fragt niemand, ob die 7 zuerst oder zuletzt fiel – nur, ob sie auf deinem Schein steht. → <b>Reihenfolge EGAL!</b></p>
+        </div>
+
+        <div class="trap-card">
+          <span class="pill pill-hi" style="width:fit-content">Falle 2 · Gruppen aufteilen</span>
+          <div class="trap-myth">„12 Personen auf Bedingung A (6) und Bedingung B (6) aufteilen – da stehen doch Namen an den Gruppen?!“</div>
+          <p class="trap-truth"><b>Achtung, genau hinschauen (Blatt 8, A38):</b> Du wählst einfach 6 Leute für Bedingung A aus – der Rest landet automatisch in B. <b>Innerhalb</b> von Bedingung A ist egal, wen du zuerst ausgesucht hast! Tausch-Test in Gruppe A: {Anna, Ben, …} = {Ben, Anna, …}. → <b>Reihenfolge EGAL</b> (<span class="tex" data-tex="\binom{12}{6}"></span>).</p>
+        </div>
+
+        <div class="trap-card">
+          <span class="pill pill-hi" style="width:fit-content">Falle 3 · Gleiche Würfel</span>
+          <div class="trap-myth">„6 ununterscheidbare Würfel: Reihenfolge egal, also hat jeder Ausgang die gleiche Wahrscheinlichkeit?“</div>
+          <p class="trap-truth"><b>Zwei verschiedene Fragen!</b> Wenn du nur zählst, <b>wie viele verschiedene Wurfbilder</b> es gibt (Blatt 8, A36a), ist die Reihenfolge <b>egal</b> (<span class="tex" data-tex="\binom{n-1+k}{k}"></span>). Wenn du aber <b>Wahrscheinlichkeiten</b> rechnest, sind nicht alle gleich wahrscheinlich (z. B. zwei verschiedene Zahlen kommen doppelt so oft vor wie ein Pasch)!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ 5 SPICKZETTEL -->
+    <section class="chapter" id="spickzettel">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>5</b> Übersicht</span>
+        <h2>Von der Entscheidung direkt zur Formel</h2>
+      </div>
+      <div class="prose">
+        <p>Sobald der Tausch-Test dir sagt, in welcher Spalte du bist, brauchst du nur noch die zweite Frage (<b>mit oder ohne Wiederholung?</b>) – und liest die Formel direkt aus der Formelsammlung ab (<b>B02-combin, Folie 72</b>):</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="t">
+          <thead>
+            <tr>
+              <th>Wiederholung?</th>
+              <th class="col-imp">Reihenfolge WICHTIG<br><span style="font-weight:500">Permutation (geordnet) · Tausch ändert Ergebnis</span></th>
+              <th class="col-eq">Reihenfolge EGAL<br><span style="font-weight:500">Kombination (ungeordnet) · Tausch ändert nichts</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th><b>mit</b><br><span class="small muted">Element darf mehrfach vorkommen</span></th>
+              <td class="col-imp">
+                <div class="formula" data-tex="n^k" data-display></div>
+                <p class="small muted">z. B. PIN-Code, Initialen, Fußballtoto</p>
+              </td>
+              <td class="col-eq">
+                <div class="formula" data-tex="\binom{n - 1 + k}{k}" data-display></div>
+                <p class="small muted">z. B. 3 ununterscheidbare Würfel, Eiskugeln im Becher</p>
+              </td>
+            </tr>
+            <tr>
+              <th><b>ohne</b><br><span class="small muted">jedes Element höchstens einmal</span></th>
+              <td class="col-imp">
+                <div class="formula" data-tex="\frac{n!}{(n-k)!}" data-display></div>
+                <p class="small muted">z. B. Pferderennen Top 5, Dekan/Prodekan/Studiendekan</p>
+              </td>
+              <td class="col-eq">
+                <div class="formula" data-tex="\binom{n}{k} = \frac{n!}{k!\,(n-k)!}" data-display></div>
+                <p class="small muted">z. B. Lotto, Planungsgruppe, Handschläge, Klausuraufgaben</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-tip">
+        <p class="callout-title">Schnell-Check-Wörter (als Hilfe – danach immer kurz Tausch-Test machen!)</p>
+        <ul>
+          <li><b>Typisch für WICHTIG:</b> Reihenfolge, Rangliste, Platz 1/2/3, Ämter (Dekan, Chef, …), Code / PIN / Passwort / Wort, nummerierte Spiele, unterscheidbare Farben (roter &amp; blauer Würfel), Paare mit fester Rolle.</li>
+          <li><b>Typisch für EGAL:</b> Gruppe / Team / Komitee / Ausschuss, Teilmenge auswählen, Lotto, Karten auf der Hand, Handschläge, „gleichzeitig / ununterscheidbare Würfel“, „welche <i>k</i> von <i>n</i> Aufgaben“.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================================================================ 6 TRAININGS-ARENA -->
+    <section class="chapter" id="arena">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>6</b> Trainings-Arena</span>
+        <h2>12 Aufgaben: Wichtig oder egal?</h2>
+      </div>
+      <div class="prose">
+        <p>Jetzt bist du dran! Mach bei jeder Aufgabe kurz den <b>Tausch-Test im Kopf</b>. Wenn du unsicher bist, hol dir erst den Tipp – und wenn du willst, prüf danach im Bonus-Schritt auch direkt noch „mit / ohne Wiederholung“.</p>
+      </div>
+
+      <div class="widget" id="arena-widget">
+        <div class="arena-top">
+          <div class="arena-dots" id="arena-dots" role="tablist" aria-label="Aufgabenauswahl"></div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+            <button class="btn btn-sm" id="arena-reset" type="button">↺ Neu starten</button>
+          </div>
+        </div>
+
+        <div class="scenario-card" id="arena-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap">
+            <span class="scenario-tag" id="arena-tag"></span>
+            <button class="btn btn-sm" id="arena-hint-btn" type="button">💡 Tausch-Test-Tipp</button>
+          </div>
+          <p class="scenario-text" id="arena-text"></p>
+          <div class="hint-box" id="arena-hint" hidden></div>
+
+          <div class="arena-choices">
+            <button class="choice-btn ch-imp" id="btn-imp" type="button">
+              <b>Reihenfolge WICHTIG</b>
+              <span>Vertauschen gibt ein anderes Ergebnis (Permutation)</span>
+            </button>
+            <button class="choice-btn ch-eq" id="btn-eq" type="button">
+              <b>Reihenfolge EGAL</b>
+              <span>Vertauschen gibt genau dasselbe (Kombination)</span>
+            </button>
+          </div>
+
+          <div class="arena-fb" id="arena-fb" hidden aria-live="polite"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;padding-top:0.2rem">
+            <button class="btn btn-sm" id="arena-prev" type="button">← Vorherige</button>
+            <span class="small muted" id="arena-counter"></span>
+            <button class="btn btn-primary btn-sm" id="arena-next" type="button">Nächste Aufgabe →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <div class="inner">
+    <p>Interaktive Lernseite zu <b>Statistik 1 (WS 2026/27)</b> · Kombinatorik (B02-combin, Folien 51–72) · Fokus: Wann ist die Reihenfolge wichtig und wann egal?</p>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
