@@ -132,9 +132,9 @@
     stage.className = "gag-stage";
     stage.setAttribute("aria-hidden", "true");
 
-    var chars = "YIPPIE!!!!".split("");
-    var palette = ["#FF4D6D", "#FF9F1C", "#EAB308", "#22C55E", "#06B6D4", "#6366F1", "#EC4899", "#F97316", "#10B981", "#3B82F6"];
-    var tilts = [-8, 5, -5, 7, -6, 6, -9, 8, -7, 10];
+    var chars = "YIppie".split("");
+    var palette = ["#FF4D6D", "#FF9F1C", "#EAB308", "#22C55E", "#06B6D4", "#6366F1"];
+    var tilts = [-8, 6, -5, 7, -6, 9];
     var lettersHtml = chars.map(function (ch, idx) {
       return '<span class="yippie-ch" style="--yc:' + palette[idx % palette.length] +
         ";--yd:" + (idx * 42) + "ms;--yr:" + tilts[idx % tilts.length] + 'deg">' + ch + "</span>";
@@ -254,14 +254,14 @@
         slots: ["1. Platz", "2. Platz"],
         items: [{ label: "Anna", cls: "t1" }, { label: "Ben", cls: "t2" }],
         beforeMsg: "Aktuell ist Anna auf Platz 1 und Ben auf Platz 2. Klick auf „Vertauschen“.",
-        afterMsg: "<strong>Anderes Ergebnis:</strong> Jetzt hat plötzlich Ben Gold und Anna Silber. Reihenfolge ist <strong>wichtig</strong>."
+        afterMsg: "<strong>Anderes Ergebnis.</strong> Jetzt hat plötzlich Ben Gold und Anna Silber. Die Reihenfolge ist <strong>wichtig</strong>."
       },
       team: {
         important: false,
         bagLabel: "2er-Team (gleiche Rolle)",
         items: [{ label: "Anna", cls: "t1" }, { label: "Ben", cls: "t2" }],
         beforeMsg: "Im Team sind Anna und Ben. Klick auf „Vertauschen“.",
-        afterMsg: "<strong>Exakt dasselbe Team:</strong> Ob Anna links oder rechts steht, ändert nichts. Reihenfolge ist <strong>egal</strong>."
+        afterMsg: "<strong>Exakt dasselbe Team.</strong> Ob Anna links oder rechts steht, ändert nichts. Die Reihenfolge ist <strong>egal</strong>."
       }
     };
 
@@ -303,7 +303,7 @@
         bTex: "(\\text{Maier},\\, \\text{Müller},\\, \\text{Klein})",
         aAria: "Geordnetes Tripel Müller, Maier, Klein",
         bAria: "Geordnetes Tripel Maier, Müller, Klein",
-        why: "Jeder Platz hat ein eigenes Amt. Tauschst du Müller und Maier, hat plötzlich jemand anderes das Dekan-Amt — <strong>anderes Ergebnis</strong>, also <strong>Reihenfolge wichtig</strong>."
+        why: "Jeder Platz hat ein eigenes Amt. Tauschst du Müller und Maier, hat plötzlich jemand anderes das Dekan-Amt. Das ist ein <strong>anderes Ergebnis</strong>, die Reihenfolge ist also <strong>wichtig</strong>."
       },
       {
         btn: "Planungsgruppe", important: false,
@@ -314,7 +314,7 @@
         bTex: "\\{\\text{Maier},\\, \\text{Müller},\\, \\text{Klein}\\}",
         aAria: "Menge Müller, Maier, Klein",
         bAria: "Menge Maier, Müller, Klein",
-        why: "Alle sitzen gleichberechtigt in derselben Gruppe. Tauschst du zwei Namen, stehen genau dieselben 3 Leute auf der Liste — <strong>dasselbe Ergebnis</strong>, also <strong>Reihenfolge egal</strong>."
+        why: "Alle sitzen gleichberechtigt in derselben Gruppe. Tauschst du zwei Namen, stehen genau dieselben 3 Leute auf der Liste. Es bleibt <strong>dasselbe Ergebnis</strong>, die Reihenfolge ist also <strong>egal</strong>."
       },
       {
         btn: "PIN-Code", important: true,
@@ -325,7 +325,7 @@
         bTex: "(7,\\, 4,\\, 2) = 742",
         aAria: "PIN 4 7 2",
         bAria: "PIN 7 4 2",
-        why: "472 entsperrt das Handy, 742 nicht. Jede Stelle hat ihren eigenen Platz — <strong>anderes Ergebnis</strong>, also <strong>Reihenfolge wichtig</strong>."
+        why: "472 entsperrt das Handy, 742 nicht. Jede Stelle hat ihren eigenen Platz. Das gibt ein <strong>anderes Ergebnis</strong>, die Reihenfolge ist also <strong>wichtig</strong>."
       },
       {
         btn: "Lotto", important: false,
@@ -336,7 +336,7 @@
         bTex: "\\{19,\\, 7,\\, 42\\}",
         aAria: "Menge 7, 19, 42",
         bAria: "Menge 19, 7, 42",
-        why: "Auch wenn die Kugeln nacheinander rollen: Am Ende gewinnst du genau mit denselben Kreuzen auf dem Schein — <strong>dasselbe Ergebnis</strong>, also <strong>Reihenfolge egal</strong>."
+        why: "Auch wenn die Kugeln nacheinander rollen, gewinnst du am Ende genau mit denselben Kreuzen auf dem Schein. Es bleibt <strong>dasselbe Ergebnis</strong>, die Reihenfolge ist also <strong>egal</strong>."
       },
       {
         btn: "Roter & blauer Würfel", important: true,
@@ -347,7 +347,7 @@
         bTex: "(\\text{Rot } 5,\\, \\text{Blau } 2)",
         aAria: "Rot 2, Blau 5",
         bAria: "Rot 5, Blau 2",
-        why: "Die Farben wirken wie Namensschilder: Rot 2 / Blau 5 ist sichtbar etwas anderes als Rot 5 / Blau 2 — <strong>Reihenfolge wichtig</strong>."
+        why: "Die Farben wirken wie Namensschilder. Rot 2 / Blau 5 ist sichtbar etwas anderes als Rot 5 / Blau 2, also ist die Reihenfolge <strong>wichtig</strong>."
       },
       {
         btn: "2 weiße Würfel", important: false,
@@ -358,7 +358,7 @@
         bTex: "[5,\\, 2]",
         aAria: "Kollektion 2 und 5",
         bAria: "Kollektion 5 und 2",
-        why: "Ohne Farbe siehst du auf dem Tisch einfach eine 2 und eine 5. Wenn sie Plätze tauschen, sieht es identisch aus — <strong>Reihenfolge egal</strong>."
+        why: "Ohne Farbe siehst du auf dem Tisch einfach eine 2 und eine 5. Wenn sie Plätze tauschen, sieht es identisch aus. Die Reihenfolge ist also <strong>egal</strong>."
       }
     ];
 
@@ -382,7 +382,7 @@
           '<div class="c-op" aria-hidden="true">?</div>' +
           '<div class="c-side"><small>Nach Tausch</small><span class="meta-hint">auf „Vertauschen“ klicken</span></div>';
         v.className = "verdict";
-        v.textContent = "Überleg kurz, bevor du klickst: Gibt das Vertauschen etwas anderes oder genau dasselbe?";
+        v.textContent = "Überleg kurz, bevor du klickst. Gibt das Vertauschen etwas anderes oder genau dasselbe?";
       } else {
         cmp.className = "compare-bar " + (s.important ? "is-imp" : "is-eq");
         cmp.innerHTML =
@@ -460,9 +460,9 @@
 
       var sum = $("#col-summary");
       if (!collapsed) {
-        sum.innerHTML = '<span class="collapse-count">' + perms.length + " geordnete Ergebnisse</span> — jedes Kästchen bündelt bereits die Ergebnisse aus denselben Kugeln.";
+        sum.innerHTML = '<span class="collapse-count">' + perms.length + " geordnete Ergebnisse.</span> Jedes Kästchen bündelt bereits die Ergebnisse aus denselben Kugeln.";
       } else {
-        sum.innerHTML = '<span class="collapse-count">' + perms.length + " → " + groupKeys.length + " Kombinationen</span> — pro Kästchen bleibt genau 1 Ergebnis übrig.";
+        sum.innerHTML = '<span class="collapse-count">' + perms.length + " → " + groupKeys.length + " Kombinationen.</span> Pro Kästchen bleibt genau 1 Ergebnis übrig.";
       }
 
       var grid = $("#col-groups");
@@ -493,11 +493,11 @@
         var kf = fact(p.k);
         exp.innerHTML =
           '<p class="callout-label">Warum man durch <span class="tex" data-tex="' + p.k + '!" aria-label="' + p.k + ' Fakultät"></span> teilt</p>' +
-          '<p style="color:var(--ink-2);font-size:0.94rem">Ohne Wiederholung ist jedes Kästchen genau gleich groß: Jede Auswahl aus <span class="tex" data-tex="' + p.k + '" aria-label="' + p.k + '"></span> verschiedenen Kugeln lässt sich auf genau <span class="tex" data-tex="' + p.k + '! = ' + kf + '" aria-label="' + p.k + ' Fakultät gleich ' + kf + '"></span> Arten anordnen. Deshalb gilt <span class="tex" data-tex="' + perms.length + ' \\div ' + kf + ' = ' + groupKeys.length + '" aria-label="' + perms.length + ' geteilt durch ' + kf + ' gleich ' + groupKeys.length + '"></span> — genau die Formel <span class="tex" data-tex="\\binom{' + p.n + '}{' + p.k + '} = \\frac{' + p.n + '!}{' + p.k + '!\\,(' + p.n + ' - ' + p.k + ')!}" aria-label="' + p.n + ' über ' + p.k + '"></span> (B02-combin, Folie 63).</p>';
+          '<p style="color:var(--ink-2);font-size:0.94rem">Ohne Wiederholung ist jedes Kästchen genau gleich groß. Jede Auswahl aus <span class="tex" data-tex="' + p.k + '" aria-label="' + p.k + '"></span> verschiedenen Kugeln lässt sich auf genau <span class="tex" data-tex="' + p.k + '! = ' + kf + '" aria-label="' + p.k + ' Fakultät gleich ' + kf + '"></span> Arten anordnen. Deshalb gilt <span class="tex" data-tex="' + perms.length + ' \\div ' + kf + ' = ' + groupKeys.length + '" aria-label="' + perms.length + ' geteilt durch ' + kf + ' gleich ' + groupKeys.length + '"></span>, also genau die Formel <span class="tex" data-tex="\\binom{' + p.n + '}{' + p.k + '} = \\frac{' + p.n + '!}{' + p.k + '!\\,(' + p.n + ' - ' + p.k + ')!}" aria-label="' + p.n + ' über ' + p.k + '"></span> (B02-combin, Folie 63).</p>';
       } else {
         exp.innerHTML =
           '<p class="callout-label">Warum „einfach durch <span class="tex" data-tex="2!" aria-label="2 Fakultät"></span> teilen“ mit Wiederholung nicht geht</p>' +
-          '<p style="color:var(--ink-2);font-size:0.94rem">Schau auf die Kästchen: <span class="tex" data-tex="[A,\\, B]" aria-label="Kollektion A, B"></span> kommt 2-mal vor, aber <span class="tex" data-tex="[A,\\, A]" aria-label="Kollektion A, A"></span> nur 1-mal (weil zwei gleiche A beim Tauschen sowieso gleich aussehen). Deshalb sind die Kästchen unterschiedlich groß, und statt <span class="tex" data-tex="9 \\div 2" aria-label="9 geteilt durch 2"></span> ergeben sich <span class="tex" data-tex="6" aria-label="6"></span> Kombinationen: <span class="tex" data-tex="\\binom{3 - 1 + 2}{2} = \\binom{4}{2} = 6" aria-label="4 über 2 gleich 6"></span> (B02-combin, Folie 53 &amp; 70).</p>';
+          '<p style="color:var(--ink-2);font-size:0.94rem">Schau auf die Kästchen. <span class="tex" data-tex="[A,\\, B]" aria-label="Kollektion A, B"></span> kommt 2-mal vor, aber <span class="tex" data-tex="[A,\\, A]" aria-label="Kollektion A, A"></span> nur 1-mal (weil zwei gleiche A beim Tauschen sowieso gleich aussehen). Deshalb sind die Kästchen unterschiedlich groß, und statt <span class="tex" data-tex="9 \\div 2" aria-label="9 geteilt durch 2"></span> ergeben sich <span class="tex" data-tex="6" aria-label="6"></span> Kombinationen mit <span class="tex" data-tex="\\binom{3 - 1 + 2}{2} = \\binom{4}{2} = 6" aria-label="4 über 2 gleich 6"></span> (B02-combin, Folie 53 &amp; 70).</p>';
       }
       renderAll(exp);
     }
@@ -526,7 +526,7 @@
         tag: "Aufgabe 01 / Ämter vs. Gruppe",
         text: "Aus 15 Studierenden einer Fachschaft werden ein Kassenwart, eine Schriftführerin und ein Sprecher gewählt.",
         important: true, rep: false,
-        hint: "Vertausche Kassenwart und Sprecher: Hat jemand plötzlich ein anderes Amt?",
+        hint: "Vertausche Kassenwart und Sprecher. Hat jemand plötzlich ein anderes Amt?",
         why: "Jeder Platz hat ein eigenes Amt (Namensschild). Wenn Lena Kassenwartin und Max Sprecher ist, ist das etwas anderes als umgekehrt.",
         formula: "\\frac{15!}{(15 - 3)!} = 15 \\cdot 14 \\cdot 13 = 2\\,730",
         formulaAria: "15 Fakultät geteilt durch 12 Fakultät gleich 2730"
@@ -535,8 +535,8 @@
         tag: "Aufgabe 02 / Klausur",
         text: "In einer Klausur gibt es 10 Wahlaufgaben. Du darfst dir 4 davon aussuchen, die du bearbeitest.",
         important: false, rep: false,
-        hint: "Stell dir vor, du kreuzt zuerst Aufgabe 2 und dann Aufgabe 7 an – statt erst 7 und dann 2. Änderst du deine Auswahl?",
-        why: "Am Ende zählt nur, welche 4 Aufgaben auf deinem Bogen bearbeitet sind – nicht in welcher Reihenfolge du sie dir ausgesucht hast.",
+        hint: "Stell dir vor, du kreuzt zuerst Aufgabe 2 und dann Aufgabe 7 an statt erst 7 und dann 2. Änderst du deine Auswahl?",
+        why: "Am Ende zählt nur, welche 4 Aufgaben auf deinem Bogen bearbeitet sind, nicht in welcher Reihenfolge du sie dir ausgesucht hast.",
         formula: "\\binom{10}{4} = 210",
         formulaAria: "10 über 4 gleich 210"
       },
@@ -545,7 +545,7 @@
         text: "Ein Fahrradschloss hat 4 Rädchen mit jeweils den Ziffern 0 bis 9. Wie viele Codes sind möglich?",
         important: true, rep: true,
         hint: "Vergleiche den Code 1-2-3-4 mit 2-1-3-4. Geht das Schloss mit beiden auf?",
-        why: "Jedes Rädchen ist eine feste Position (1., 2., 3., 4. Stelle). Vertauschen gibt einen ganz anderen Code – und Ziffern dürfen sich wiederholen.",
+        why: "Jedes Rädchen ist eine feste Position (1., 2., 3., 4. Stelle). Vertauschen gibt einen ganz anderen Code, und Ziffern dürfen sich wiederholen.",
         formula: "10^4 = 10\\,000",
         formulaAria: "10 hoch 4 gleich 10000"
       },
@@ -553,7 +553,7 @@
         tag: "Aufgabe 04 / Eisdiele",
         text: "Es gibt 8 Eissorten. Du bestellst 3 Kugeln in einem Becher (du darfst auch z. B. zweimal Schoko und einmal Vanille nehmen).",
         important: false, rep: true,
-        hint: "Ob der Verkäufer erst Schoko, dann Vanille oder erst Vanille, dann Schoko in den Becher legt: Hast du ein anderes Eis?",
+        hint: "Ob der Verkäufer erst Schoko und dann Vanille in den Becher legt oder erst Vanille und dann Schoko, hast du dadurch ein anderes Eis?",
         why: "Alle Kugeln landen im selben Becher (ein gemeinsamer Sack). Und weil Sorten doppelt sein dürfen, ist es eine Kombination mit Wiederholung.",
         formula: "\\binom{8 - 1 + 3}{3} = \\binom{10}{3} = 120",
         formulaAria: "8 minus 1 plus 3 über 3 gleich 10 über 3 gleich 120"
@@ -562,17 +562,17 @@
         tag: "Aufgabe 05 / Lotto-Falle",
         text: "In einer Tombola werden aus 30 Losen nacheinander 5 Gewinnerlose gezogen. Alle 5 gewinnen denselben Kinogutschein.",
         important: false, rep: false,
-        hint: "Lass dich von „nacheinander“ nicht täuschen: Vertausche das 1. und das 2. Gewinnerlos – gewinnen andere Leute etwas anderes?",
-        why: "Alle 5 Preise sind identisch. Ob dein Los als 1. oder 5. gezogen wird, macht am Ende keinen Unterschied — Reihenfolge egal.",
+        hint: "Lass dich von „nacheinander“ nicht täuschen. Vertausche das 1. und das 2. Gewinnerlos. Gewinnen andere Leute etwas anderes?",
+        why: "Alle 5 Preise sind identisch. Ob dein Los als 1. oder 5. gezogen wird, macht am Ende keinen Unterschied, die Reihenfolge ist also egal.",
         formula: "\\binom{30}{5} = 142\\,506",
         formulaAria: "30 über 5 gleich 142506"
       },
       {
         tag: "Aufgabe 06 / Tombola-Zwilling",
-        text: "Aus 30 Losen werden nacheinander 3 Lose gezogen: Das 1. gewinnt ein Fahrrad, das 2. Kopfhörer, das 3. eine Tasse.",
+        text: "Aus 30 Losen werden nacheinander 3 Lose gezogen. Das 1. gewinnt ein Fahrrad, das 2. Kopfhörer und das 3. eine Tasse.",
         important: true, rep: false,
         hint: "Vertausche das 1. und 3. Los. Fährt jetzt jemand anderes mit dem Fahrrad nach Hause?",
-        why: "Diesmal haben die 3 Plätze verschiedene Preise (Etiketten: Fahrrad / Kopfhörer / Tasse). Tauschen verändert, wer was bekommt.",
+        why: "Diesmal haben die 3 Plätze verschiedene Preise (Fahrrad, Kopfhörer, Tasse). Tauschen verändert, wer was bekommt.",
         formula: "\\frac{30!}{(30 - 3)!} = 30 \\cdot 29 \\cdot 28 = 24\\,360",
         formulaAria: "30 Fakultät geteilt durch 27 Fakultät gleich 24360"
       },
@@ -581,7 +581,7 @@
         text: "Auf einer Party sind 12 Personen. Jeder stößt genau einmal mit jedem anderen an. Wie oft klirren die Gläser?",
         important: false, rep: false,
         hint: "Ist „Anna stößt mit Ben an“ ein anderes Klirren als „Ben stößt mit Anna an“?",
-        why: "Wenn Anna und Ben anstoßen, klirrt es genau einmal – egal wen du zuerst nennst. Jedes Paar zählt nur einmal.",
+        why: "Wenn Anna und Ben anstoßen, klirrt es genau einmal, egal wen du zuerst nennst. Jedes Paar zählt nur einmal.",
         formula: "\\binom{12}{2} = \\frac{12 \\cdot 11}{2} = 66",
         formulaAria: "12 über 2 gleich 66"
       },
@@ -599,7 +599,7 @@
         text: "Du wirfst 4 völlig ununterscheidbare weiße Würfel gleichzeitig und schaust, welche Augenzahlen-Kombination daliegt.",
         important: false, rep: true,
         hint: 'Die Würfel haben keine Farbe und keine Nummer. Ist <span class="tex" data-tex="[1,\\, 3,\\, 3,\\, 6]" aria-label="Kollektion 1, 3, 3, 6"></span> etwas anderes als <span class="tex" data-tex="[3,\\, 1,\\, 6,\\, 3]" aria-label="Kollektion 3, 1, 6, 3"></span>?',
-        why: "Weil die Würfel ununterscheidbar sind, siehst du nicht, welcher Würfel welche Zahl zeigt – nur wie oft jede Zahl vorkommt.",
+        why: "Weil die Würfel ununterscheidbar sind, siehst du nicht, welcher Würfel welche Zahl zeigt, sondern nur wie oft jede Zahl vorkommt.",
         formula: "\\binom{6 - 1 + 4}{4} = \\binom{9}{4} = 126",
         formulaAria: "6 minus 1 plus 4 über 4 gleich 9 über 4 gleich 126"
       },
@@ -617,13 +617,13 @@
         text: "Für eine Psychologie-Studie werden 10 Versuchspersonen so aufgeteilt, dass 5 in die Experimentalgruppe und 5 in die Kontrollgruppe kommen.",
         important: false, rep: false,
         hint: "Wähle die 5 Leute für die Experimentalgruppe aus (die anderen 5 sind automatisch Kontrolle). Macht es innerhalb der Gruppe einen Unterschied, wen du zuerst gezogen hast?",
-        why: "Innerhalb der Experimentalgruppe bekommen alle 5 genau dieselbe Behandlung – sie liegen im selben Sack. Der Rest geht automatisch in die Kontrollgruppe.",
+        why: "Innerhalb der Experimentalgruppe bekommen alle 5 genau dieselbe Behandlung, sie liegen also im selben Sack. Der Rest geht automatisch in die Kontrollgruppe.",
         formula: "\\binom{10}{5} = 252",
         formulaAria: "10 über 5 gleich 252"
       },
       {
         tag: "Aufgabe 12 / Kürzel (wie Blatt 7, A31)",
-        text: "Eine Bibliothek vergibt Buch-Kürzel aus 2 Großbuchstaben (A–Z), z. B. „AB“, „BA“ oder „MM“.",
+        text: "Eine Bibliothek vergibt Buch-Kürzel aus 2 Großbuchstaben (A bis Z), z. B. „AB“, „BA“ oder „MM“.",
         important: true, rep: true,
         hint: "Steht im Regal das Kürzel „AB“ an derselben Stelle wie „BA“?",
         why: "„AB“ und „BA“ sind zwei verschiedene Kürzel (Position 1 und Position 2 sind fest), und doppelte Buchstaben wie „MM“ sind erlaubt.",
@@ -702,7 +702,7 @@
 
       var isHintVisible = !!hintOpen[cur];
       var hb = $("#arena-hint");
-      hb.innerHTML = "<strong>Tausch-Test:</strong> " + t.hint;
+      hb.innerHTML = "<strong>Tausch-Test.</strong> " + t.hint;
       renderAll(hb);
       hb.hidden = !isHintVisible;
       $("#arena-hint-btn").setAttribute("aria-expanded", isHintVisible ? "true" : "false");
@@ -734,7 +734,7 @@
         if (st.bonusPick == null) {
           bonusHtml =
             '<div class="bonus-row">' +
-              "<span><strong>Bonus-Check:</strong> Mit oder ohne Wiederholung?</span>" +
+              "<span><strong>Bonus-Check.</strong> Mit oder ohne Wiederholung?</span>" +
               '<button type="button" class="btn btn-secondary btn-sm" data-b="1">mit Wiederholung</button>' +
               '<button type="button" class="btn btn-secondary btn-sm" data-b="0">ohne Wiederholung</button>' +
             "</div>";
@@ -743,8 +743,8 @@
           bonusHtml =
             '<div class="bonus-row">' +
               '<div class="bonus-result">' +
-                '<span class="bonus-tag ' + (bRight ? "ok" : "miss") + '">' + (bRight ? "Richtig:" : "Korrektur:") + "</span>" +
-                "<span>" + (t.rep ? "<strong>mit</strong> Wiederholung" : "<strong>ohne</strong> Wiederholung") + " — Formel:</span>" +
+                '<span class="bonus-tag ' + (bRight ? "ok" : "miss") + '">' + (bRight ? "Richtig" : "Korrektur") + "</span>" +
+                "<span>" + (t.rep ? "<strong>mit</strong> Wiederholung" : "<strong>ohne</strong> Wiederholung") + ", Formel</span>" +
                 '<span class="tex" data-tex="' + t.formula + '" aria-label="' + t.formulaAria + '"></span>' +
               "</div>" +
             "</div>";
@@ -752,7 +752,7 @@
 
         fb.innerHTML =
           '<div class="fb-head">' +
-            '<span class="fb-status">' + (isRight ? "Richtig." : "Nicht ganz — richtig ist: Reihenfolge " + (t.important ? "wichtig" : "egal") + ".") + "</span>" +
+            '<span class="fb-status">' + (isRight ? "Richtig." : "Nicht ganz, hier ist die Reihenfolge " + (t.important ? "wichtig" : "egal") + ".") + "</span>" +
             '<button type="button" class="btn btn-ghost btn-sm" id="retry-task">Nochmal versuchen</button>' +
           "</div>" +
           '<p class="fb-why">' + t.why + "</p>" +
