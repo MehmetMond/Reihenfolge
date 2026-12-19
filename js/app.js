@@ -1,6 +1,7 @@
 /* =====================================================================
-   Reihenfolge: Wichtig oder egal? – Interaktive Logik
-   Hero-Demo, Tausch-Labor, Zusammenklapp-Labor, Trainings-Arena (12 Aufgaben)
+   Reihenfolge: wichtig oder egal? — Interaktive Logik
+   Hero-Demo, Tausch-Labor (6 Szenarien), Zusammenklapp-Labor (4 Presets),
+   Übungsbereich (12 Aufgaben mit Locking, Nochmal-versuchen & localStorage)
    ===================================================================== */
 (function () {
   "use strict";
@@ -9,106 +10,84 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var store = {
-    get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    get: function (k, d) {
+      try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }
+      catch (e) { return d; }
+    },
+    set: function (k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
   };
 
-  /* ---------- KaTeX ---------- */
-  function tex(el, src, display) {
+  /* ---------- Einheitliches KaTeX-Rendering mit aria-label ---------- */
+  function tex(el, src, display, ariaLabel) {
     if (!el) return;
+    if (ariaLabel) el.setAttribute("aria-label", ariaLabel);
     if (window.katex) {
-      try { window.katex.render(src, el, { displayMode: !!display, throwOnError: false }); return; } catch (e) {}
+      try {
+        window.katex.render(src, el, { displayMode: !!display, throwOnError: false });
+        return;
+      } catch (e) {}
     }
     el.textContent = src;
     el.classList.add("tex-fallback");
   }
+
   function renderAll(root) {
     $$("[data-tex]", root).forEach(function (el) {
-      tex(el, el.getAttribute("data-tex"), el.hasAttribute("data-display"));
+      tex(el, el.getAttribute("data-tex"), el.hasAttribute("data-display"), el.getAttribute("aria-label"));
     });
   }
 
-  /* ---------- Toast & Konfetti ---------- */
-  var toastT;
+  /* ---------- Dezenter Toast ---------- */
+  var toastTimer;
   function toast(msg) {
     var t = $("#toast"); if (!t) return;
     t.textContent = msg;
     t.classList.add("show");
-    clearTimeout(toastT);
-    toastT = setTimeout(function () { t.classList.remove("show"); }, 2600);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
   }
 
-  function burstConfetti() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var c = document.createElement("canvas");
-    c.className = "confetti";
-    c.width = window.innerWidth;
-    c.height = window.innerHeight;
-    document.body.appendChild(c);
-    var ctx = c.getContext("2d");
-    var cols = ["#7c3aed", "#0d9488", "#d97706", "#e11d48", "#4f46e5", "#15803d"];
-    var ps = [];
-    for (var i = 0; i < 85; i++) {
-      ps.push({
-        x: c.width * (0.2 + Math.random() * 0.6),
-        y: c.height * 0.45,
-        vx: (Math.random() - 0.5) * 11,
-        vy: -5 - Math.random() * 9,
-        sz: 5 + Math.random() * 6,
-        rot: Math.random() * 6,
-        vr: (Math.random() - 0.5) * 0.25,
-        col: cols[i % cols.length]
-      });
-    }
-    var frame = 0;
-    function tick() {
-      ctx.clearRect(0, 0, c.width, c.height);
-      ps.forEach(function (p) {
-        p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vr;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.col;
-        ctx.fillRect(-p.sz / 2, -p.sz / 2, p.sz, p.sz * 0.65);
-        ctx.restore();
-      });
-      if (++frame < 95) requestAnimationFrame(tick);
-      else c.remove();
-    }
-    requestAnimationFrame(tick);
-  }
-
-  /* ---------- Theme & TOC ---------- */
+  /* ---------- Theme (Standard Light Mode; Dark nur nach Klick) ---------- */
   function initTheme() {
     var btn = $("#theme-btn"); if (!btn) return;
-    var mq = window.matchMedia("(prefers-color-scheme: dark)");
-    function current() { return document.documentElement.getAttribute("data-theme") || (mq.matches ? "dark" : "light"); }
+    function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
     function sync() {
-      var dark = current() === "dark";
+      var dark = isDark();
       btn.setAttribute("aria-pressed", dark ? "true" : "false");
       btn.setAttribute("aria-label", dark ? "Helles Design einschalten" : "Dunkles Design einschalten");
+      var meta = $('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", dark ? "#111113" : "#FAF9F6");
     }
     btn.addEventListener("click", function () {
-      var next = current() === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
+      var next = isDark() ? "light" : "dark";
+      if (next === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else document.documentElement.removeAttribute("data-theme");
       store.set("reihenfolge:theme", next);
       sync();
     });
-    if (mq.addEventListener) mq.addEventListener("change", sync);
     sync();
   }
 
+  /* ---------- Inhaltsverzeichnis & Scroll-Spy ---------- */
   function initToc() {
     var btn = $("#menu-btn"), toc = $("#toc");
     if (btn && toc) {
       btn.addEventListener("click", function () {
         var open = toc.classList.toggle("open");
         btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("aria-label", open ? "Inhaltsverzeichnis schließen" : "Inhaltsverzeichnis öffnen");
       });
       $$("a", toc).forEach(function (a) {
-        a.addEventListener("click", function () { toc.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); });
+        a.addEventListener("click", function () {
+          toc.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+          btn.setAttribute("aria-label", "Inhaltsverzeichnis öffnen");
+        });
       });
     }
+
     var links = {};
     $$(".toc a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
     if (!("IntersectionObserver" in window)) return;
@@ -119,118 +98,140 @@
         $$(".toc a.is-current").forEach(function (x) { x.classList.remove("is-current"); });
         a.classList.add("is-current");
       });
-    }, { rootMargin: "-25% 0px -65% 0px" });
+    }, { rootMargin: "-20% 0px -68% 0px" });
     $$("main .chapter").forEach(function (s) { obs.observe(s); });
   }
 
-  /* ---------- Hilfsfunktion: Slots vs. Sack rendern ---------- */
-  function renderVisual(container, cfg, swapped, pop) {
+  /* ---------- Gemeinsamer Renderer für beschriftete Plätze vs. Sack ---------- */
+  function renderVisual(container, cfg, swapped) {
     var items = swapped ? [cfg.items[1], cfg.items[0]].concat(cfg.items.slice(2)) : cfg.items.slice();
-    var pCls = pop ? " pop" : "";
+    var swCls = swapped ? " is-swapped" : "";
     if (cfg.important) {
       container.innerHTML = '<div class="swap-slots">' + items.map(function (it, idx) {
-        return '<div class="slot-box"><span class="slot-label">' + cfg.slots[idx] + '</span>' +
-          '<span class="token ' + it.cls + pCls + '">' + it.label + "</span></div>";
+        return '<div class="slot-box"><span class="slot-label">' + cfg.slots[idx] + "</span>" +
+          '<span class="token ' + it.cls + swCls + '">' + it.label + "</span></div>";
       }).join("") + "</div>";
     } else {
       container.innerHTML = '<div class="bag-box"><span class="bag-tag">' + cfg.bagLabel + "</span>" +
         items.map(function (it) {
-          return '<span class="token ' + it.cls + pCls + '">' + it.label + "</span>";
+          return '<span class="token ' + it.cls + swCls + '">' + it.label + "</span>";
         }).join("") + "</div>";
     }
   }
 
-  /* ---------- HERO DEMO ---------- */
+  /* ---------- Hero-Demo ---------- */
   function initHeroDemo() {
     var modes = {
       podium: {
         important: true,
-        slots: ["🥇 1. Platz", "🥈 2. Platz"],
+        slots: ["1. Platz", "2. Platz"],
         items: [{ label: "Anna", cls: "t1" }, { label: "Ben", cls: "t2" }],
-        beforeMsg: "Jetzt ist <b>Anna</b> auf Platz 1 und <b>Ben</b> auf Platz 2. Klick auf Vertauschen!",
-        afterMsg: "<b>Anderes Ergebnis!</b> Jetzt hat plötzlich Ben Gold und Anna nur Silber. → <b>Reihenfolge WICHTIG!</b>"
+        beforeMsg: "Aktuell ist Anna auf Platz 1 und Ben auf Platz 2. Klick auf „Vertauschen“.",
+        afterMsg: "<strong>Anderes Ergebnis:</strong> Jetzt hat plötzlich Ben Gold und Anna Silber. Reihenfolge ist <strong>wichtig</strong>."
       },
       team: {
         important: false,
-        bagLabel: "🎒 2er-Team (gleiche Rolle)",
+        bagLabel: "2er-Team (gleiche Rolle)",
         items: [{ label: "Anna", cls: "t1" }, { label: "Ben", cls: "t2" }],
-        beforeMsg: "Im Team sind <b>Anna</b> und <b>Ben</b>. Klick auf Vertauschen!",
-        afterMsg: "<b>Exakt dasselbe Team!</b> Ob Anna links oder rechts steht, ändert nichts. → <b>Reihenfolge EGAL!</b>"
+        beforeMsg: "Im Team sind Anna und Ben. Klick auf „Vertauschen“.",
+        afterMsg: "<strong>Exakt dasselbe Team:</strong> Ob Anna links oder rechts steht, ändert nichts. Reihenfolge ist <strong>egal</strong>."
       }
     };
+
     var cur = "podium", swapped = false;
-    function draw(pop) {
+    function draw() {
       var m = modes[cur];
-      renderVisual($("#hero-visual"), m, swapped, pop);
+      renderVisual($("#hero-visual"), m, swapped);
       var v = $("#hero-verdict");
-      v.className = "verdict " + (swapped ? (m.important ? "is-imp" : "is-eq") : "");
+      v.className = "verdict" + (swapped ? (m.important ? " is-imp" : " is-eq") : "");
       v.innerHTML = swapped ? m.afterMsg : m.beforeMsg;
     }
+
     $$("#hero-mode button").forEach(function (b) {
       b.addEventListener("click", function () {
         cur = b.getAttribute("data-v");
         swapped = false;
         $$("#hero-mode button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        draw(false);
+        draw();
       });
     });
+
     $("#hero-swap").addEventListener("click", function () {
       swapped = !swapped;
-      draw(true);
+      draw();
     });
-    draw(false);
+
+    draw();
   }
 
-  /* ---------- KAPITEL 1: TAUSCH-LABOR ---------- */
+  /* ---------- Abschnitt 01: Tausch-Labor (6 Beispiele, KaTeX-Ausgabe) ---------- */
   function initTauschLab() {
     var SCENES = [
       {
-        id: "dekan", btn: "Ämter (Dekan)", important: true,
+        btn: "Ämter (Dekan)", important: true,
         prompt: "Aus den Professoren werden Dekan, Prodekan und Studiendekan gewählt.",
         slots: ["Dekan", "Prodekan", "Studiendekan"],
         items: [{ label: "Müller", cls: "t1" }, { label: "Maier", cls: "t2" }, { label: "Klein", cls: "t3" }],
-        aStr: "(Müller, Maier, Klein)", bStr: "(Maier, Müller, Klein)",
-        why: "Jeder Platz hat ein eigenes Amt. Tauschst du Müller und Maier, hat plötzlich jemand anderes das Dekan-Amt → <b>anderes Ergebnis</b> → <b>Reihenfolge WICHTIG!</b>"
+        aTex: "(\\text{Müller},\\, \\text{Maier},\\, \\text{Klein})",
+        bTex: "(\\text{Maier},\\, \\text{Müller},\\, \\text{Klein})",
+        aAria: "Geordnetes Tripel Müller, Maier, Klein",
+        bAria: "Geordnetes Tripel Maier, Müller, Klein",
+        why: "Jeder Platz hat ein eigenes Amt. Tauschst du Müller und Maier, hat plötzlich jemand anderes das Dekan-Amt — <strong>anderes Ergebnis</strong>, also <strong>Reihenfolge wichtig</strong>."
       },
       {
-        id: "gruppe", btn: "Planungsgruppe", important: false,
+        btn: "Planungsgruppe", important: false,
         prompt: "3 Professoren bilden zusammen eine Planungsgruppe.",
-        bagLabel: "📋 Planungsgruppe (alle gleich)",
+        bagLabel: "Planungsgruppe (alle gleich)",
         items: [{ label: "Müller", cls: "t1" }, { label: "Maier", cls: "t2" }, { label: "Klein", cls: "t3" }],
-        aStr: "{Müller, Maier, Klein}", bStr: "{Maier, Müller, Klein}",
-        why: "Alle sitzen gleichberechtigt in derselben Gruppe. Tauschst du zwei Namen, stehen genau dieselben 3 Leute auf der Liste → <b>dasselbe Ergebnis</b> → <b>Reihenfolge EGAL!</b>"
+        aTex: "\\{\\text{Müller},\\, \\text{Maier},\\, \\text{Klein}\\}",
+        bTex: "\\{\\text{Maier},\\, \\text{Müller},\\, \\text{Klein}\\}",
+        aAria: "Menge Müller, Maier, Klein",
+        bAria: "Menge Maier, Müller, Klein",
+        why: "Alle sitzen gleichberechtigt in derselben Gruppe. Tauschst du zwei Namen, stehen genau dieselben 3 Leute auf der Liste — <strong>dasselbe Ergebnis</strong>, also <strong>Reihenfolge egal</strong>."
       },
       {
-        id: "pin", btn: "PIN-Code", important: true,
+        btn: "PIN-Code", important: true,
         prompt: "Du tippst eine 3-stellige PIN am Handy ein.",
         slots: ["1. Ziffer", "2. Ziffer", "3. Ziffer"],
         items: [{ label: "4", cls: "t1" }, { label: "7", cls: "t2" }, { label: "2", cls: "t3" }],
-        aStr: "(4, 7, 2) = 472", bStr: "(7, 4, 2) = 742",
-        why: "472 entsperrt das Handy, 742 nicht! Jede Stelle hat ihren eigenen Platz → <b>anderes Ergebnis</b> → <b>Reihenfolge WICHTIG!</b>"
+        aTex: "(4,\\, 7,\\, 2) = 472",
+        bTex: "(7,\\, 4,\\, 2) = 742",
+        aAria: "PIN 4 7 2",
+        bAria: "PIN 7 4 2",
+        why: "472 entsperrt das Handy, 742 nicht. Jede Stelle hat ihren eigenen Platz — <strong>anderes Ergebnis</strong>, also <strong>Reihenfolge wichtig</strong>."
       },
       {
-        id: "lotto", btn: "Lotto", important: false,
+        btn: "Lotto", important: false,
         prompt: "Beim Lotto fallen die Kugeln 7, 19 und 42 aus der Trommel.",
-        bagLabel: "🎱 Lottoschein (Zahlen im Topf)",
+        bagLabel: "Lottoschein (Zahlen im Topf)",
         items: [{ label: "7", cls: "t1" }, { label: "19", cls: "t2" }, { label: "42", cls: "t3" }],
-        aStr: "{7, 19, 42}", bStr: "{19, 7, 42}",
-        why: "Auch wenn die Kugeln nacheinander rollen: Am Ende gewinnst du genau mit denselben Kreuzen auf dem Schein → <b>dasselbe Ergebnis</b> → <b>Reihenfolge EGAL!</b>"
+        aTex: "\\{7,\\, 19,\\, 42\\}",
+        bTex: "\\{19,\\, 7,\\, 42\\}",
+        aAria: "Menge 7, 19, 42",
+        bAria: "Menge 19, 7, 42",
+        why: "Auch wenn die Kugeln nacheinander rollen: Am Ende gewinnst du genau mit denselben Kreuzen auf dem Schein — <strong>dasselbe Ergebnis</strong>, also <strong>Reihenfolge egal</strong>."
       },
       {
-        id: "w_bunt", btn: "Roter & blauer Würfel", important: true,
+        btn: "Roter & blauer Würfel", important: true,
         prompt: "Du wirfst einen roten und einen blauen Würfel.",
-        slots: ["🔴 Roter Würfel", "🔵 Blauer Würfel"],
+        slots: ["Roter Würfel", "Blauer Würfel"],
         items: [{ label: "2", cls: "t1" }, { label: "5", cls: "t2" }],
-        aStr: "(Rot 2, Blau 5)", bStr: "(Rot 5, Blau 2)",
-        why: "Die Farben sind wie Namensschilder: Rot 2 / Blau 5 ist sichtbar etwas anderes als Rot 5 / Blau 2 → <b>Reihenfolge WICHTIG!</b>"
+        aTex: "(\\text{Rot } 2,\\, \\text{Blau } 5)",
+        bTex: "(\\text{Rot } 5,\\, \\text{Blau } 2)",
+        aAria: "Rot 2, Blau 5",
+        bAria: "Rot 5, Blau 2",
+        why: "Die Farben wirken wie Namensschilder: Rot 2 / Blau 5 ist sichtbar etwas anderes als Rot 5 / Blau 2 — <strong>Reihenfolge wichtig</strong>."
       },
       {
-        id: "w_weiss", btn: "2 weiße Würfel", important: false,
+        btn: "2 weiße Würfel", important: false,
         prompt: "Du wirfst zwei völlig gleiche weiße Würfel auf einmal.",
-        bagLabel: "🎲🎲 2 identische weiße Würfel",
+        bagLabel: "2 identische weiße Würfel",
         items: [{ label: "2", cls: "t1" }, { label: "5", cls: "t2" }],
-        aStr: "[2, 5]", bStr: "[5, 2]",
-        why: "Ohne Farbe siehst du auf dem Tisch einfach „eine 2 und eine 5“. Wenn sie Plätze tauschen, sieht es identisch aus → <b>Reihenfolge EGAL!</b>"
+        aTex: "[2,\\, 5]",
+        bTex: "[5,\\, 2]",
+        aAria: "Kollektion 2 und 5",
+        bAria: "Kollektion 5 und 2",
+        why: "Ohne Farbe siehst du auf dem Tisch einfach eine 2 und eine 5. Wenn sie Plätze tauschen, sieht es identisch aus — <strong>Reihenfolge egal</strong>."
       }
     ];
 
@@ -240,24 +241,31 @@
       return '<button type="button" data-i="' + idx + '" aria-pressed="' + (idx === 0 ? "true" : "false") + '">' + s.btn + "</button>";
     }).join("");
 
-    function draw(pop) {
+    function draw() {
       var s = SCENES[cur];
       $("#lab-prompt").textContent = s.prompt;
-      renderVisual($("#lab-visual"), s, swapped, pop);
+      renderVisual($("#lab-visual"), s, swapped);
 
       var cmp = $("#lab-compare");
       var v = $("#lab-verdict");
       if (!swapped) {
         cmp.className = "compare-bar";
-        cmp.innerHTML = '<div class="c-side"><small>Vorher</small>' + s.aStr + '</div><div class="c-op">?</div><div class="c-side"><small>Nach Tausch</small><span class="muted">klick auf Vertauschen</span></div>';
+        cmp.innerHTML =
+          '<div class="c-side"><small>Vorher</small><span class="tex" data-tex="' + s.aTex + '" aria-label="' + s.aAria + '"></span></div>' +
+          '<div class="c-op" aria-hidden="true">?</div>' +
+          '<div class="c-side"><small>Nach Tausch</small><span class="meta-hint">auf „Vertauschen“ klicken</span></div>';
         v.className = "verdict";
-        v.innerHTML = "Überleg kurz, bevor du klickst: Gibt das Vertauschen etwas <b>anderes</b> oder <b>dasselbe</b>?";
+        v.textContent = "Überleg kurz, bevor du klickst: Gibt das Vertauschen etwas anderes oder genau dasselbe?";
       } else {
         cmp.className = "compare-bar " + (s.important ? "is-imp" : "is-eq");
-        cmp.innerHTML = '<div class="c-side"><small>Vorher</small>' + s.aStr + '</div><div class="c-op">' + (s.important ? "≠" : "=") + '</div><div class="c-side"><small>Nach Tausch</small>' + s.bStr + "</div>";
+        cmp.innerHTML =
+          '<div class="c-side"><small>Vorher</small><span class="tex" data-tex="' + s.aTex + '" aria-label="' + s.aAria + '"></span></div>' +
+          '<div class="c-op" aria-label="' + (s.important ? "ungleich" : "gleich") + '">' + (s.important ? "≠" : "=") + "</div>" +
+          '<div class="c-side"><small>Nach Tausch</small><span class="tex" data-tex="' + s.bTex + '" aria-label="' + s.bAria + '"></span></div>';
         v.className = "verdict " + (s.important ? "is-imp" : "is-eq");
         v.innerHTML = s.why;
       }
+      renderAll(cmp);
     }
 
     $$("button", segEl).forEach(function (b) {
@@ -265,19 +273,19 @@
         cur = +b.getAttribute("data-i");
         swapped = false;
         $$("button", segEl).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        draw(false);
+        draw();
       });
     });
 
     $("#lab-swap-btn").addEventListener("click", function () {
       swapped = !swapped;
-      draw(true);
+      draw();
     });
 
-    draw(false);
+    draw();
   }
 
-  /* ---------- KAPITEL 3: ZUSAMMENKLAPP-LABOR ---------- */
+  /* ---------- Abschnitt 03: Zusammenklapp-Labor (4 Presets, KaTeX einheitlich) ---------- */
   function initCollapseLab() {
     var PRESETS = {
       "3-2-0": { n: 3, k: 2, rep: false, letters: ["A", "B", "C"] },
@@ -315,46 +323,54 @@
       });
 
       var btn = $("#col-toggle");
-      btn.textContent = collapsed
-        ? "↩ Wieder mit Reihenfolge anzeigen (alle " + perms.length + ")"
-        : "⇄ Reihenfolge egal machen (Doppelte zusammenklappen)";
-      btn.className = collapsed ? "btn btn-imp" : "btn btn-eq";
+      var btnSpan = $("span", btn);
+      if (btnSpan) {
+        btnSpan.textContent = collapsed
+          ? "Wieder mit Reihenfolge zeigen (alle " + perms.length + ")"
+          : "Reihenfolge egal machen (Doppelte zusammenklappen)";
+      }
+      btn.className = collapsed ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm";
 
       var sum = $("#col-summary");
       if (!collapsed) {
-        sum.innerHTML = '<div><span class="pill pill-imp">Reihenfolge WICHTIG</span><div class="collapse-big" style="margin-top:0.25rem">' +
-          perms.length + ' geordnete Ergebnisse</div></div>' +
-          '<div class="small muted">Jedes Kästchen fasst schon die Ergebnisse zusammen, die aus denselben Kugeln bestehen.</div>';
+        sum.innerHTML = '<span class="collapse-count">' + perms.length + " geordnete Ergebnisse</span> — jedes Kästchen bündelt bereits die Ergebnisse aus denselben Kugeln.";
       } else {
-        sum.innerHTML = '<div><span class="pill pill-eq">Reihenfolge EGAL</span><div class="collapse-big" style="margin-top:0.25rem">' +
-          perms.length + " → nur noch " + groupKeys.length + ' Kombinationen!</div></div>' +
-          '<div class="small muted">Pro Kästchen bleibt genau <b>1</b> Ergebnis übrig – alle umgestellten Doppelgänger fliegen raus.</div>';
+        sum.innerHTML = '<span class="collapse-count">' + perms.length + " → " + groupKeys.length + " Kombinationen</span> — pro Kästchen bleibt genau 1 Ergebnis übrig.";
       }
 
       var grid = $("#col-groups");
       grid.innerHTML = groupKeys.map(function (gk) {
         var list = groupsMap[gk];
-        var label = p.rep ? "[" + gk.replace(/,/g, ", ") + "]" : "{" + gk.replace(/,/g, ", ") + "}";
+        var parts = gk.split(",");
+        var setTex = p.rep ? "[" + parts.join(",\\, ") + "]" : "\\{" + parts.join(",\\, ") + "\\}";
+        var setAria = (p.rep ? "Kollektion " : "Menge ") + parts.join(", ");
+
         return '<div class="group-card' + (collapsed ? " is-collapsed" : "") + '">' +
-          '<div class="group-head"><span>' + (collapsed ? "bleibt: " + label : "gleiche Kugeln: " + label) + "</span><span>" +
-          (collapsed ? "1 statt " + list.length : list.length + "×") + "</span></div>" +
+          '<div class="group-head">' +
+            '<span>' + (collapsed ? "bleibt " : "") + '<span class="tex" data-tex="' + setTex + '" aria-label="' + setAria + '"></span></span>' +
+            '<span>' + (collapsed ? "1 statt " + list.length : list.length + "×") + "</span>" +
+          "</div>" +
           '<div class="group-items">' + list.map(function (arr, idx) {
             var cls = "perm-chip";
             if (collapsed) cls += idx === 0 ? " is-winner" : " is-dup";
-            return '<span class="' + cls + '">' + (collapsed && idx === 0 ? label : "(" + arr.join(", ") + ")") +
-              ' <span style="display:inline-flex;gap:2px;margin-left:2px">' + arr.map(function (ch) { return '<span class="dot-ball b-' + ch + '"></span>'; }).join("") + "</span></span>";
+            var chipTex = (collapsed && idx === 0) ? setTex : "(" + arr.join(",\\, ") + ")";
+            var chipAria = (collapsed && idx === 0) ? setAria : "Tupel " + arr.join(", ");
+            var balls = arr.map(function (ch) { return '<span class="dot-ball b-' + ch + '" aria-hidden="true"></span>'; }).join("");
+            return '<span class="' + cls + '"><span class="tex" data-tex="' + chipTex + '" aria-label="' + chipAria + '"></span><span class="balls">' + balls + "</span></span>";
           }).join("") + "</div></div>";
       }).join("");
+      renderAll(grid);
 
       var exp = $("#col-explain");
       if (!p.rep) {
         var kf = fact(p.k);
-        exp.innerHTML = '<p class="callout-title">Aha-Effekt · Darum teilt man durch ' + p.k + '!</p>' +
-          '<p><b>Ohne Wiederholung</b> ist jedes Kästchen genau gleich groß: Jede Auswahl aus ' + p.k + ' verschiedenen Kugeln lässt sich auf genau <b>' + p.k + '! = ' + kf + '</b> Arten anordnen. Deshalb gilt: <b>' +
-          perms.length + ' ÷ ' + kf + ' = ' + groupKeys.length + '</b> (genau die Formel <span class="tex" data-tex="\\binom{' + p.n + '}{' + p.k + '} = \\frac{' + p.n + '!}{' + p.k + '!\\,(' + p.n + '-' + p.k + ')!}"></span>, B02-combin, Folie 63).</p>';
+        exp.innerHTML =
+          '<p class="callout-label">Warum man durch <span class="tex" data-tex="' + p.k + '!" aria-label="' + p.k + ' Fakultät"></span> teilt</p>' +
+          '<p style="color:var(--ink-2);font-size:0.94rem">Ohne Wiederholung ist jedes Kästchen genau gleich groß: Jede Auswahl aus <span class="tex" data-tex="' + p.k + '" aria-label="' + p.k + '"></span> verschiedenen Kugeln lässt sich auf genau <span class="tex" data-tex="' + p.k + '! = ' + kf + '" aria-label="' + p.k + ' Fakultät gleich ' + kf + '"></span> Arten anordnen. Deshalb gilt <span class="tex" data-tex="' + perms.length + ' \\div ' + kf + ' = ' + groupKeys.length + '" aria-label="' + perms.length + ' geteilt durch ' + kf + ' gleich ' + groupKeys.length + '"></span> — genau die Formel <span class="tex" data-tex="\\binom{' + p.n + '}{' + p.k + '} = \\frac{' + p.n + '!}{' + p.k + '!\\,(' + p.n + ' - ' + p.k + ')!}" aria-label="' + p.n + ' über ' + p.k + '"></span> (B02-combin, Folie 63).</p>';
       } else {
-        exp.innerHTML = '<p class="callout-title">Aha-Effekt · Warum geht „einfach durch 2! teilen“ MIT Wiederholung nicht?</p>' +
-          '<p>Schau auf die Kästchen! <b>[A, B]</b> kommt 2× vor – aber <b>[A, A]</b> kommt nur <b>1×</b> vor (weil zwei gleiche A beim Tauschen sowieso gleich aussehen!). Deshalb sind die Kästchen unterschiedlich groß, und statt 9 ÷ 2 kommen <b>6</b> Kombinationen heraus: <span class="tex" data-tex="\\binom{3-1+2}{2} = \\binom{4}{2} = 6"></span> (B02-combin, Folie 53 &amp; 70).</p>';
+        exp.innerHTML =
+          '<p class="callout-label">Warum „einfach durch <span class="tex" data-tex="2!" aria-label="2 Fakultät"></span> teilen“ mit Wiederholung nicht geht</p>' +
+          '<p style="color:var(--ink-2);font-size:0.94rem">Schau auf die Kästchen: <span class="tex" data-tex="[A,\\, B]" aria-label="Kollektion A, B"></span> kommt 2-mal vor, aber <span class="tex" data-tex="[A,\\, A]" aria-label="Kollektion A, A"></span> nur 1-mal (weil zwei gleiche A beim Tauschen sowieso gleich aussehen). Deshalb sind die Kästchen unterschiedlich groß, und statt <span class="tex" data-tex="9 \\div 2" aria-label="9 geteilt durch 2"></span> ergeben sich <span class="tex" data-tex="6" aria-label="6"></span> Kombinationen: <span class="tex" data-tex="\\binom{3 - 1 + 2}{2} = \\binom{4}{2} = 6" aria-label="4 über 2 gleich 6"></span> (B02-combin, Folie 53 &amp; 70).</p>';
       }
       renderAll(exp);
     }
@@ -367,124 +383,160 @@
         draw();
       });
     });
+
     $("#col-toggle").addEventListener("click", function () {
       collapsed = !collapsed;
       draw();
     });
+
     draw();
   }
 
-  /* ---------- KAPITEL 6: TRAININGS-ARENA (12 AUFGABEN) ---------- */
+  /* ---------- Abschnitt 06: Übungsbereich (12 Aufgaben, sauberes Locking) ---------- */
   function initArena() {
     var TASKS = [
       {
-        tag: "Aufgabe 1 · Ämter vs. Gruppe",
+        tag: "Aufgabe 01 / Ämter vs. Gruppe",
         text: "Aus 15 Studierenden einer Fachschaft werden ein Kassenwart, eine Schriftführerin und ein Sprecher gewählt.",
         important: true, rep: false,
         hint: "Vertausche Kassenwart und Sprecher: Hat jemand plötzlich ein anderes Amt?",
-        why: "Jeder Platz hat ein eigenes Amt (Namensschild). Wenn Lena Kassenwärtin und Max Sprecher ist, ist das etwas anderes als umgekehrt.",
-        formula: "\\frac{15!}{(15-3)!} = 15 \\cdot 14 \\cdot 13 = 2\\,730"
+        why: "Jeder Platz hat ein eigenes Amt (Namensschild). Wenn Lena Kassenwartin und Max Sprecher ist, ist das etwas anderes als umgekehrt.",
+        formula: "\\frac{15!}{(15 - 3)!} = 15 \\cdot 14 \\cdot 13 = 2\\,730",
+        formulaAria: "15 Fakultät geteilt durch 12 Fakultät gleich 2730"
       },
       {
-        tag: "Aufgabe 2 · Klausur",
+        tag: "Aufgabe 02 / Klausur",
         text: "In einer Klausur gibt es 10 Wahlaufgaben. Du darfst dir 4 davon aussuchen, die du bearbeitest.",
         important: false, rep: false,
         hint: "Stell dir vor, du kreuzt zuerst Aufgabe 2 und dann Aufgabe 7 an – statt erst 7 und dann 2. Änderst du deine Auswahl?",
         why: "Am Ende zählt nur, welche 4 Aufgaben auf deinem Bogen bearbeitet sind – nicht in welcher Reihenfolge du sie dir ausgesucht hast.",
-        formula: "\\binom{10}{4} = 210"
+        formula: "\\binom{10}{4} = 210",
+        formulaAria: "10 über 4 gleich 210"
       },
       {
-        tag: "Aufgabe 3 · Zahlenschloss",
+        tag: "Aufgabe 03 / Zahlenschloss",
         text: "Ein Fahrradschloss hat 4 Rädchen mit jeweils den Ziffern 0 bis 9. Wie viele Codes sind möglich?",
         important: true, rep: true,
         hint: "Vergleiche den Code 1-2-3-4 mit 2-1-3-4. Geht das Schloss mit beiden auf?",
         why: "Jedes Rädchen ist eine feste Position (1., 2., 3., 4. Stelle). Vertauschen gibt einen ganz anderen Code – und Ziffern dürfen sich wiederholen.",
-        formula: "10^4 = 10\\,000"
+        formula: "10^4 = 10\\,000",
+        formulaAria: "10 hoch 4 gleich 10000"
       },
       {
-        tag: "Aufgabe 4 · Eisdiele (Klassiker!)",
+        tag: "Aufgabe 04 / Eisdiele",
         text: "Es gibt 8 Eissorten. Du bestellst 3 Kugeln in einem Becher (du darfst auch z. B. zweimal Schoko und einmal Vanille nehmen).",
         important: false, rep: true,
         hint: "Ob der Verkäufer erst Schoko, dann Vanille oder erst Vanille, dann Schoko in den Becher legt: Hast du ein anderes Eis?",
-        why: "Alle Kugeln landen im selben Becher (ein gemeinsamer Sack!). Und weil Sorten doppelt sein dürfen: Kombination mit Wiederholung.",
-        formula: "\\binom{8 - 1 + 3}{3} = \\binom{10}{3} = 120"
+        why: "Alle Kugeln landen im selben Becher (ein gemeinsamer Sack). Und weil Sorten doppelt sein dürfen, ist es eine Kombination mit Wiederholung.",
+        formula: "\\binom{8 - 1 + 3}{3} = \\binom{10}{3} = 120",
+        formulaAria: "8 minus 1 plus 3 über 3 gleich 10 über 3 gleich 120"
       },
       {
-        tag: "Aufgabe 5 · Lotto-Falle!",
+        tag: "Aufgabe 05 / Lotto-Falle",
         text: "In einer Tombola werden aus 30 Losen nacheinander 5 Gewinnerlose gezogen. Alle 5 gewinnen denselben Kinogutschein.",
         important: false, rep: false,
-        hint: "Lass dich von „nacheinander“ nicht täuschen! Vertausche das 1. und das 2. Gewinnerlos – gewinnen andere Leute etwas anderes?",
-        why: "Alle 5 Preise sind identisch! Ob dein Los als 1. oder 5. gezogen wird, macht am Ende keinen Unterschied → Reihenfolge EGAL.",
-        formula: "\\binom{30}{5} = 142\\,506"
+        hint: "Lass dich von „nacheinander“ nicht täuschen: Vertausche das 1. und das 2. Gewinnerlos – gewinnen andere Leute etwas anderes?",
+        why: "Alle 5 Preise sind identisch. Ob dein Los als 1. oder 5. gezogen wird, macht am Ende keinen Unterschied — Reihenfolge egal.",
+        formula: "\\binom{30}{5} = 142\\,506",
+        formulaAria: "30 über 5 gleich 142506"
       },
       {
-        tag: "Aufgabe 6 · Tombola-Zwilling",
+        tag: "Aufgabe 06 / Tombola-Zwilling",
         text: "Aus 30 Losen werden nacheinander 3 Lose gezogen: Das 1. gewinnt ein Fahrrad, das 2. Kopfhörer, das 3. eine Tasse.",
         important: true, rep: false,
         hint: "Vertausche das 1. und 3. Los. Fährt jetzt jemand anderes mit dem Fahrrad nach Hause?",
-        why: "Diesmal haben die 3 Plätze verschiedene Preise (Etiketten: Fahrrad / Kopfhörer / Tasse)! Tauschen verändert, wer was bekommt.",
-        formula: "\\frac{30!}{(30-3)!} = 30 \\cdot 29 \\cdot 28 = 24\\,360"
+        why: "Diesmal haben die 3 Plätze verschiedene Preise (Etiketten: Fahrrad / Kopfhörer / Tasse). Tauschen verändert, wer was bekommt.",
+        formula: "\\frac{30!}{(30 - 3)!} = 30 \\cdot 29 \\cdot 28 = 24\\,360",
+        formulaAria: "30 Fakultät geteilt durch 27 Fakultät gleich 24360"
       },
       {
-        tag: "Aufgabe 7 · Handschläge (Folie 66)",
+        tag: "Aufgabe 07 / Handschläge (Folie 66)",
         text: "Auf einer Party sind 12 Personen. Jeder stößt genau einmal mit jedem anderen an. Wie oft klirren die Gläser?",
         important: false, rep: false,
         hint: "Ist „Anna stößt mit Ben an“ ein anderes Klirren als „Ben stößt mit Anna an“?",
-        why: "Wenn Anna und Ben anstoßen, klirrt es genau einmal – egal wen du zuerst nennst. Jedes Paar zählt nur einmal!",
-        formula: "\\binom{12}{2} = \\frac{12 \\cdot 11}{2} = 66"
+        why: "Wenn Anna und Ben anstoßen, klirrt es genau einmal – egal wen du zuerst nennst. Jedes Paar zählt nur einmal.",
+        formula: "\\binom{12}{2} = \\frac{12 \\cdot 11}{2} = 66",
+        formulaAria: "12 über 2 gleich 66"
       },
       {
-        tag: "Aufgabe 8 · Sport-Tippschein (wie Folie 55)",
+        tag: "Aufgabe 08 / Sport-Tippschein (wie Folie 55)",
         text: "Du tippst bei 9 Bundesligaspielen jeweils auf Heimsieg (1), Unentschieden (0) oder Auswärtssieg (2).",
         important: true, rep: true,
         hint: "Tausche deinen Tipp von Spiel 1 (Heimsieg) mit Spiel 2 (Unentschieden). Hast du denselben Tippschein abgegeben?",
-        why: "Jedes der 9 Spiele ist ein eigener, fester Platz! Ein Heimsieg in Spiel 1 ist nicht dasselbe wie ein Heimsieg in Spiel 2.",
-        formula: "3^9 = 19\\,683"
+        why: "Jedes der 9 Spiele ist ein eigener, fester Platz. Ein Heimsieg in Spiel 1 ist nicht dasselbe wie ein Heimsieg in Spiel 2.",
+        formula: "3^9 = 19\\,683",
+        formulaAria: "3 hoch 9 gleich 19683"
       },
       {
-        tag: "Aufgabe 9 · Identische Würfel (wie Blatt 8, A36)",
+        tag: "Aufgabe 09 / Identische Würfel (wie Blatt 8, A36)",
         text: "Du wirfst 4 völlig ununterscheidbare weiße Würfel gleichzeitig und schaust, welche Augenzahlen-Kombination daliegt.",
         important: false, rep: true,
-        hint: "Die Würfel haben keine Farbe und keine Nummer. Ist [1, 3, 3, 6] etwas anderes als [3, 1, 6, 3]?",
+        hint: 'Die Würfel haben keine Farbe und keine Nummer. Ist <span class="tex" data-tex="[1,\\, 3,\\, 3,\\, 6]" aria-label="Kollektion 1, 3, 3, 6"></span> etwas anderes als <span class="tex" data-tex="[3,\\, 1,\\, 6,\\, 3]" aria-label="Kollektion 3, 1, 6, 3"></span>?',
         why: "Weil die Würfel ununterscheidbar sind, siehst du nicht, welcher Würfel welche Zahl zeigt – nur wie oft jede Zahl vorkommt.",
-        formula: "\\binom{6 - 1 + 4}{4} = \\binom{9}{4} = 126"
+        formula: "\\binom{6 - 1 + 4}{4} = \\binom{9}{4} = 126",
+        formulaAria: "6 minus 1 plus 4 über 4 gleich 9 über 4 gleich 126"
       },
       {
-        tag: "Aufgabe 10 · Gruppenfoto",
+        tag: "Aufgabe 10 / Gruppenfoto",
         text: "5 Freundinnen stellen sich für ein Foto nebeneinander in eine Reihe. Wie viele verschiedene Fotos sind möglich?",
         important: true, rep: false,
         hint: "Tausche die beiden Personen ganz links und ganz rechts. Sieht das Foto anders aus?",
-        why: "In einer Reihe hat jeder Platz eine feste Position (links, 2. von links, Mitte, …). Jeder Tausch ergibt ein neues Foto!",
-        formula: "5! = 120"
+        why: "In einer Reihe hat jeder Platz eine feste Position (links, 2. von links, Mitte, …). Jeder Tausch ergibt ein neues Foto.",
+        formula: "5! = 120",
+        formulaAria: "5 Fakultät gleich 120"
       },
       {
-        tag: "Aufgabe 11 · Experiment-Gruppen (wie Blatt 8, A38)",
+        tag: "Aufgabe 11 / Experiment-Gruppen (wie Blatt 8, A38)",
         text: "Für eine Psychologie-Studie werden 10 Versuchspersonen so aufgeteilt, dass 5 in die Experimentalgruppe und 5 in die Kontrollgruppe kommen.",
         important: false, rep: false,
         hint: "Wähle die 5 Leute für die Experimentalgruppe aus (die anderen 5 sind automatisch Kontrolle). Macht es innerhalb der Gruppe einen Unterschied, wen du zuerst gezogen hast?",
         why: "Innerhalb der Experimentalgruppe bekommen alle 5 genau dieselbe Behandlung – sie liegen im selben Sack. Der Rest geht automatisch in die Kontrollgruppe.",
-        formula: "\\binom{10}{5} = 252"
+        formula: "\\binom{10}{5} = 252",
+        formulaAria: "10 über 5 gleich 252"
       },
       {
-        tag: "Aufgabe 12 · Kennzeichen / Kürzel (wie Blatt 7, A31)",
+        tag: "Aufgabe 12 / Kürzel (wie Blatt 7, A31)",
         text: "Eine Bibliothek vergibt Buch-Kürzel aus 2 Großbuchstaben (A–Z), z. B. „AB“, „BA“ oder „MM“.",
         important: true, rep: true,
         hint: "Steht im Regal das Kürzel „AB“ an derselben Stelle wie „BA“?",
         why: "„AB“ und „BA“ sind zwei verschiedene Kürzel (Position 1 und Position 2 sind fest), und doppelte Buchstaben wie „MM“ sind erlaubt.",
-        formula: "26^2 = 676"
+        formula: "26^2 = 676",
+        formulaAria: "26 hoch 2 gleich 676"
       }
     ];
 
-    var state = store.get("reihenfolge:arena", {});
+    /* Nur echte Antworten werden im localStorage gespeichert; hintOpen bleibt flüchtig */
+    var rawSaved = store.get("reihenfolge:arena", {});
+    var state = {};
+    Object.keys(rawSaved).forEach(function (k) {
+      var entry = rawSaved[k];
+      if (entry && (entry.pick === "imp" || entry.pick === "eq")) {
+        state[k] = {
+          pick: entry.pick,
+          ok: (entry.pick === "imp") === TASKS[+k].important,
+          bonusPick: entry.bonusPick === "1" || entry.bonusPick === "0" ? entry.bonusPick : null
+        };
+      }
+    });
+
+    var hintOpen = {};
     var cur = 0;
+
+    function persist() {
+      store.set("reihenfolge:arena", state);
+    }
 
     function updateProgress() {
       var done = 0;
       for (var i = 0; i < TASKS.length; i++) {
         if (state[i] && state[i].ok) done++;
       }
-      var c = $("[data-progress-count]"); if (c) c.textContent = done + "/" + TASKS.length;
-      var r = $("[data-progress-ring]"); if (r) r.style.setProperty("--p", done / TASKS.length);
+      var c = $("[data-progress-count]");
+      if (c) c.textContent = done + "/" + TASKS.length;
+      var r = $("[data-progress-ring]");
+      if (r) r.style.setProperty("--p", done / TASKS.length);
+      var banner = $("#arena-complete");
+      if (banner) banner.hidden = done !== TASKS.length;
       return done;
     }
 
@@ -492,101 +544,155 @@
       var host = $("#arena-dots");
       host.innerHTML = TASKS.map(function (_, i) {
         var cls = "arena-dot";
+        if (state[i] && state[i].ok) cls += " is-ok";
+        else if (state[i] && state[i].pick != null) cls += " is-miss";
         if (i === cur) cls += " is-cur";
-        else if (state[i] && state[i].ok) cls += " is-ok";
-        else if (state[i] && state[i].tried) cls += " is-miss";
-        return '<button type="button" class="' + cls + '" data-i="' + i + '" aria-label="Aufgabe ' + (i + 1) + '">' + (i + 1) + "</button>";
+        return '<button type="button" class="' + cls + '" data-i="' + i + '" role="tab" aria-selected="' + (i === cur ? "true" : "false") + '" aria-label="Aufgabe ' + (i + 1) + '">' + (i + 1) + "</button>";
       }).join("");
       $$("button", host).forEach(function (b) {
-        b.addEventListener("click", function () { cur = +b.getAttribute("data-i"); drawCard(); });
+        b.addEventListener("click", function () {
+          cur = +b.getAttribute("data-i");
+          drawCard();
+        });
       });
     }
 
     function drawCard() {
       var t = TASKS[cur];
-      var st = state[cur] || {};
+      var st = state[cur] || null;
+      var locked = !!(st && st.pick != null);
       drawDots();
 
       $("#arena-tag").textContent = t.tag;
       $("#arena-text").textContent = t.text;
-      $("#arena-counter").textContent = "Aufgabe " + (cur + 1) + " von " + TASKS.length;
+      $("#arena-counter").textContent = (cur + 1) + " / " + TASKS.length;
       $("#arena-prev").disabled = cur === 0;
-      $("#arena-next").textContent = cur === TASKS.length - 1 ? "Zurück zu Aufgabe 1" : "Nächste Aufgabe →";
+      var nextSpan = $("span", $("#arena-next"));
+      if (nextSpan) nextSpan.textContent = cur === TASKS.length - 1 ? "Zurück zu Aufgabe 1" : "Nächste Aufgabe";
 
+      var isHintVisible = !!hintOpen[cur];
       var hb = $("#arena-hint");
-      hb.textContent = "Tausch-Test: " + t.hint;
-      hb.hidden = !st.hintOpen;
+      hb.innerHTML = "<strong>Tausch-Test:</strong> " + t.hint;
+      renderAll(hb);
+      hb.hidden = !isHintVisible;
+      $("#arena-hint-btn").setAttribute("aria-expanded", isHintVisible ? "true" : "false");
 
       var bImp = $("#btn-imp"), bEq = $("#btn-eq");
       bImp.className = "choice-btn ch-imp";
       bEq.className = "choice-btn ch-eq";
+      bImp.disabled = locked;
+      bEq.disabled = locked;
 
       var fb = $("#arena-fb");
-      if (st.pick != null) {
-        var isRight = (st.pick === "imp") === t.important;
+      if (locked) {
+        var isRight = st.ok;
         var chosenBtn = st.pick === "imp" ? bImp : bEq;
-        chosenBtn.classList.add(isRight ? "is-right" : "is-wrong");
-        if (!isRight) (t.important ? bImp : bEq).classList.add("is-right");
+        var otherBtn = st.pick === "imp" ? bEq : bImp;
+
+        if (isRight) {
+          chosenBtn.classList.add("is-right");
+          otherBtn.classList.add("is-dimmed");
+        } else {
+          chosenBtn.classList.add("is-wrong");
+          otherBtn.classList.add("is-right");
+        }
 
         fb.hidden = false;
         fb.className = "arena-fb " + (isRight ? "ok" : "miss");
+
         var bonusHtml = "";
         if (st.bonusPick == null) {
-          bonusHtml = '<div class="bonus-row"><span class="small"><b>Bonus-Check:</b> Mit oder ohne Wiederholung?</span>' +
-            '<button type="button" class="btn btn-sm" data-b="1">mit Wiederholung</button>' +
-            '<button type="button" class="btn btn-sm" data-b="0">ohne Wiederholung</button></div>';
+          bonusHtml =
+            '<div class="bonus-row">' +
+              "<span><strong>Bonus-Check:</strong> Mit oder ohne Wiederholung?</span>" +
+              '<button type="button" class="btn btn-secondary btn-sm" data-b="1">mit Wiederholung</button>' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-b="0">ohne Wiederholung</button>' +
+            "</div>";
         } else {
           var bRight = (st.bonusPick === "1") === t.rep;
-          bonusHtml = '<div class="bonus-row"><span class="small">' +
-            (bRight ? "✅ <b>Genau!</b> " : "❌ <b>Fast:</b> Es ist ") +
-            (t.rep ? "<b>mit</b> Wiederholung" : "<b>ohne</b> Wiederholung") +
-            ' → Formel: <span class="tex" data-tex="' + t.formula + '"></span></span></div>';
+          bonusHtml =
+            '<div class="bonus-row">' +
+              '<div class="bonus-result">' +
+                '<span class="bonus-tag ' + (bRight ? "ok" : "miss") + '">' + (bRight ? "Richtig:" : "Korrektur:") + "</span>" +
+                "<span>" + (t.rep ? "<strong>mit</strong> Wiederholung" : "<strong>ohne</strong> Wiederholung") + " — Formel:</span>" +
+                '<span class="tex" data-tex="' + t.formula + '" aria-label="' + t.formulaAria + '"></span>' +
+              "</div>" +
+            "</div>";
         }
-        fb.innerHTML = '<div><b>' + (isRight ? "✅ Richtig!" : "❌ Nicht ganz – richtig ist: Reihenfolge " + (t.important ? "WICHTIG" : "EGAL") + ".") +
-          "</b> " + t.why + "</div>" + bonusHtml;
+
+        fb.innerHTML =
+          '<div class="fb-head">' +
+            '<span class="fb-status">' + (isRight ? "Richtig." : "Nicht ganz — richtig ist: Reihenfolge " + (t.important ? "wichtig" : "egal") + ".") + "</span>" +
+            '<button type="button" class="btn btn-ghost btn-sm" id="retry-task">Nochmal versuchen</button>' +
+          "</div>" +
+          '<p class="fb-why">' + t.why + "</p>" +
+          bonusHtml;
+
         renderAll(fb);
 
         $$("[data-b]", fb).forEach(function (bb) {
           bb.addEventListener("click", function () {
-            state[cur] = Object.assign({}, state[cur], { bonusPick: bb.getAttribute("data-b") });
-            store.set("reihenfolge:arena", state);
+            if (!state[cur] || state[cur].bonusPick != null) return;
+            state[cur].bonusPick = bb.getAttribute("data-b");
+            persist();
             drawCard();
           });
         });
+
+        var retryBtn = $("#retry-task", fb);
+        if (retryBtn) {
+          retryBtn.addEventListener("click", function () {
+            delete state[cur];
+            persist();
+            drawCard();
+          });
+        }
       } else {
         fb.hidden = true;
       }
+
       updateProgress();
     }
 
     function pick(val) {
+      /* Bereits beantwortete Aufgaben bleiben gesperrt bis „Nochmal versuchen“ geklickt wird */
+      if (state[cur] && state[cur].pick != null) return;
       var t = TASKS[cur];
       var isRight = (val === "imp") === t.important;
       var prevDone = updateProgress();
-      state[cur] = Object.assign({}, state[cur], {
-        pick: val,
-        tried: true,
-        ok: isRight || (state[cur] && state[cur].ok)
-      });
-      store.set("reihenfolge:arena", state);
+      state[cur] = { pick: val, ok: isRight, bonusPick: null };
+      persist();
       drawCard();
       var nowDone = updateProgress();
       if (nowDone === TASKS.length && prevDone < TASKS.length) {
-        toast("Alle 12 Aufgaben gemeistert! 🎉");
-        burstConfetti();
+        toast("Alle 12 Aufgaben richtig gelöst.");
       }
     }
 
     $("#btn-imp").addEventListener("click", function () { pick("imp"); });
     $("#btn-eq").addEventListener("click", function () { pick("eq"); });
+
     $("#arena-hint-btn").addEventListener("click", function () {
-      state[cur] = Object.assign({}, state[cur], { hintOpen: !(state[cur] && state[cur].hintOpen) });
+      hintOpen[cur] = !hintOpen[cur];
       drawCard();
     });
-    $("#arena-prev").addEventListener("click", function () { if (cur > 0) { cur--; drawCard(); } });
-    $("#arena-next").addEventListener("click", function () { cur = (cur + 1) % TASKS.length; drawCard(); });
+
+    $("#arena-prev").addEventListener("click", function () {
+      if (cur > 0) { cur--; drawCard(); }
+    });
+
+    $("#arena-next").addEventListener("click", function () {
+      cur = (cur + 1) % TASKS.length;
+      drawCard();
+    });
+
     $("#arena-reset").addEventListener("click", function () {
-      state = {}; store.set("reihenfolge:arena", state); cur = 0; drawCard(); toast("Training zurückgesetzt.");
+      state = {};
+      hintOpen = {};
+      persist();
+      cur = 0;
+      drawCard();
+      toast("Übungsbereich zurückgesetzt.");
     });
 
     drawCard();
