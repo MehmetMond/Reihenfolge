@@ -49,12 +49,14 @@
     toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
   }
 
-  /* ---------- Verspielte Antwort-Gags (Konfetti + YIPPIE!!!! / Alufolien-Ballon) ---------- */
+  /* ---------- Verspielte Antwort-Gags (Konfetti + YIppie / Alufolien-Ballon / 12er-Finale) ---------- */
   var activeGagEl = null;
   var activeGagTimer = null;
+  var finaleTimers = [];
 
   function clearGag() {
     clearTimeout(activeGagTimer);
+    while (finaleTimers.length) clearTimeout(finaleTimers.pop());
     if (activeGagEl && activeGagEl.parentNode) activeGagEl.parentNode.removeChild(activeGagEl);
     activeGagEl = null;
   }
@@ -174,6 +176,207 @@
     document.body.appendChild(stage);
     activeGagEl = stage;
     activeGagTimer = setTimeout(clearGag, 2850);
+  }
+
+  function launchFireworks(durationMs) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var c = document.createElement("canvas");
+    c.className = "fireworks-canvas";
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    document.body.appendChild(c);
+    var ctx = c.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    var palettes = [
+      ["#FF4D6D", "#FF9F1C", "#FDE047"],
+      ["#38BDF8", "#818CF8", "#E879F9"],
+      ["#22C55E", "#A3E635", "#FACC15"],
+      ["#FB7185", "#F97316", "#FEF08A"],
+      ["#2DD4BF", "#3B82F6", "#F472B6"]
+    ];
+    var rockets = [];
+    var sparks = [];
+
+    function spawnRocket(txFrac, tyFrac, palIdx) {
+      var startX = w * (0.18 + Math.random() * 0.64);
+      var targetX = w * txFrac;
+      var targetY = h * tyFrac;
+      var steps = 28 + Math.floor(Math.random() * 10);
+      rockets.push({
+        x: startX, y: h + 12,
+        vx: (targetX - startX) / steps,
+        vy: (targetY - (h + 12)) / steps,
+        t: 0, maxT: steps,
+        pal: palettes[palIdx % palettes.length]
+      });
+    }
+
+    function explode(x, y, pal) {
+      var n = 44;
+      for (var i = 0; i < n; i++) {
+        var ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.16;
+        var spd = 2.4 + Math.random() * 5.2;
+        sparks.push({
+          x: x, y: y, px: x, py: y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 44 + Math.floor(Math.random() * 24),
+          maxLife: 68,
+          col: pal[i % pal.length],
+          sz: 2.2 + Math.random() * 2.1
+        });
+      }
+      /* Innerer Glitzer-Ring */
+      for (var k = 0; k < 16; k++) {
+        var a2 = (Math.PI * 2 * k) / 16;
+        var s2 = 1.4 + Math.random() * 1.4;
+        sparks.push({
+          x: x, y: y, px: x, py: y,
+          vx: Math.cos(a2) * s2,
+          vy: Math.sin(a2) * s2,
+          life: 36 + Math.floor(Math.random() * 16),
+          maxLife: 52,
+          col: "#FFFFFF",
+          sz: 1.9
+        });
+      }
+    }
+
+    var schedule = [
+      [80, 0.22, 0.24, 0],
+      [260, 0.78, 0.22, 1],
+      [620, 0.50, 0.18, 2],
+      [1150, 0.18, 0.34, 3],
+      [1550, 0.82, 0.32, 4],
+      [2150, 0.34, 0.20, 0],
+      [2650, 0.68, 0.24, 1],
+      [3300, 0.24, 0.26, 2],
+      [3800, 0.76, 0.22, 3]
+    ];
+    schedule.forEach(function (item) {
+      finaleTimers.push(setTimeout(function () {
+        spawnRocket(item[1], item[2], item[3]);
+      }, item[0]));
+    });
+
+    var startTime = performance.now();
+    function tick(now) {
+      ctx.clearRect(0, 0, w, h);
+
+      for (var r = rockets.length - 1; r >= 0; r--) {
+        var rk = rockets[r];
+        var ox = rk.x, oy = rk.y;
+        rk.x += rk.vx;
+        rk.y += rk.vy;
+        rk.t++;
+        ctx.strokeStyle = rk.pal[0];
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(rk.x, rk.y);
+        ctx.stroke();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(rk.x, rk.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (rk.t >= rk.maxT) {
+          explode(rk.x, rk.y, rk.pal);
+          rockets.splice(r, 1);
+        }
+      }
+
+      for (var s = sparks.length - 1; s >= 0; s--) {
+        var sp = sparks[s];
+        sp.px = sp.x;
+        sp.py = sp.y;
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.962;
+        sp.vy = sp.vy * 0.962 + 0.095;
+        sp.life--;
+        var alpha = Math.max(0, sp.life / sp.maxLife);
+        /* Kleines Glitzern am Ende */
+        if (sp.life < 16 && sp.life % 3 === 0) alpha *= 0.35;
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = sp.col;
+        ctx.lineWidth = sp.sz;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sp.px, sp.py);
+        ctx.lineTo(sp.x, sp.y);
+        ctx.stroke();
+        if (sp.life <= 0) sparks.splice(s, 1);
+      }
+      ctx.globalAlpha = 1;
+
+      if (now - startTime < durationMs || rockets.length > 0 || sparks.length > 0) {
+        requestAnimationFrame(tick);
+      } else if (c.parentNode) {
+        c.parentNode.removeChild(c);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function showGrandFinaleGag() {
+    clearGag();
+
+    var palette = ["#FF4D6D", "#FF9F1C", "#EAB308", "#22C55E", "#06B6D4", "#6366F1", "#EC4899", "#F97316"];
+    var tilts = [-5, 4, -4, 5, -3, 4, -5, 4, -4];
+
+    function buildLine(text, offset) {
+      return text.split("").map(function (ch, idx) {
+        if (ch === " ") return '<span class="finale-space" aria-hidden="true"></span>';
+        var n = offset + idx;
+        return '<span class="finale-ch" style="--yc:' + palette[n % palette.length] +
+          ";--yd:" + (n * 55) + "ms;--yr:" + tilts[n % tilts.length] + 'deg">' + ch + "</span>";
+      }).join("");
+    }
+
+    var starSvg = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5 14.9 9.1 22.5 12 14.9 14.9 12 22.5 9.1 14.9 1.5 12 9.1 9.1Z"/></svg>';
+    var sparks = [
+      { top: "-26px", left: "4%", c: "#FACC15", d: "150ms" },
+      { top: "-32px", right: "8%", c: "#FF4D6D", d: "320ms" },
+      { bottom: "-24px", left: "14%", c: "#38BDF8", d: "460ms" },
+      { bottom: "-28px", right: "12%", c: "#4ADE80", d: "260ms" }
+    ];
+    var sparksHtml = sparks.map(function (sp) {
+      var pos = (sp.top ? "top:" + sp.top + ";" : "") + (sp.bottom ? "bottom:" + sp.bottom + ";" : "") +
+        (sp.left ? "left:" + sp.left + ";" : "") + (sp.right ? "right:" + sp.right + ";" : "");
+      return '<span class="yippie-spark" style="' + pos + "--sc:" + sp.c + ";--sd:" + sp.d + '">' + starSvg + "</span>";
+    }).join("");
+
+    var stage = document.createElement("div");
+    stage.className = "finale-stage";
+    stage.setAttribute("aria-hidden", "true");
+    stage.innerHTML =
+      '<div class="finale-banner">' +
+        '<div class="finale-balloon finale-balloon-left">' +
+          '<img src="assets/win-balloon-left.webp" alt="" decoding="async">' +
+        "</div>" +
+        '<div class="finale-text-box">' +
+          '<div class="finale-line">' + buildLine("GOOD WORK", 0) + "</div>" +
+          '<div class="finale-line finale-line-name">' + buildLine("MIKA", 4) + "</div>" +
+          sparksHtml +
+        "</div>" +
+        '<div class="finale-balloon finale-balloon-right">' +
+          '<img src="assets/win-balloon-right.webp" alt="" decoding="async">' +
+        "</div>" +
+      "</div>";
+
+    document.body.appendChild(stage);
+    activeGagEl = stage;
+
+    burstConfetti(true);
+    launchFireworks(5600);
+    finaleTimers.push(setTimeout(function () { burstConfetti(true); }, 1500));
+    finaleTimers.push(setTimeout(function () { burstConfetti(false); }, 3100));
+    activeGagTimer = setTimeout(clearGag, 5850);
   }
 
   /* ---------- Theme (Standard Light Mode; Dark nur nach Klick) ---------- */
@@ -804,10 +1007,12 @@
       var nowDone = updateProgress();
       if (isRight) {
         var justFinishedAll = nowDone === TASKS.length && prevDone < TASKS.length;
-        burstConfetti(justFinishedAll);
-        showYippieGag();
         if (justFinishedAll) {
+          showGrandFinaleGag();
           toast("Alle 12 Aufgaben richtig gelöst.");
+        } else {
+          burstConfetti(false);
+          showYippieGag();
         }
       } else {
         showFailBalloonGag();

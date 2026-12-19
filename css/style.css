@@ -1024,11 +1024,162 @@ strong { font-weight: 600; color: var(--ink); }
   100% { transform: rotate(5.5deg) translateX(5px); }
 }
 
+/* --- Großes 12/12-Finale: GOOD WORK MIKA + Feuerwerk + 2 Aluballons --- */
+.fireworks-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 86;
+}
+
+.finale-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 92;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(12px, 3vw, 28px);
+}
+
+.finale-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) auto;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(14px, 3vw, 34px);
+  max-width: 100%;
+  will-change: transform, opacity;
+  animation: finale-float 5.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.finale-text-box {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.14em;
+  text-align: center;
+  padding: 0.25rem 0.5rem;
+}
+
+.finale-line {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: nowrap;
+  font-family: "Fredoka", "Comic Sans MS", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 6.2vw, 4.7rem);
+  line-height: 1.04;
+  letter-spacing: 0.03em;
+  user-select: none;
+  filter: drop-shadow(0 14px 26px rgba(24, 24, 27, 0.30));
+}
+
+.finale-line-name {
+  font-size: clamp(2.7rem, 7.6vw, 5.6rem);
+}
+
+.finale-space {
+  display: inline-block;
+  width: 0.34em;
+}
+
+.finale-ch {
+  display: inline-block;
+  color: var(--yc, #FF4D6D);
+  -webkit-text-stroke: clamp(3.5px, 0.7vw, 6.5px) #FFFFFF;
+  paint-order: stroke fill;
+  text-shadow:
+    0 4px 0 rgba(24, 24, 27, 0.30),
+    0 9px 0 rgba(24, 24, 27, 0.14);
+  animation: finale-wave 1.15s ease-in-out var(--yd, 0ms) 4 alternate;
+}
+
+.finale-balloon {
+  display: inline-block;
+  transform-origin: 50% 88%;
+}
+
+.finale-balloon-left {
+  animation: finale-sway-left 1.85s ease-in-out infinite alternate;
+}
+
+.finale-balloon-right {
+  animation: finale-sway-right 1.95s ease-in-out -0.55s infinite alternate;
+}
+
+.finale-balloon img {
+  display: block;
+  width: clamp(118px, 17.5vw, 210px);
+  height: auto;
+  user-select: none;
+  filter: drop-shadow(0 18px 28px rgba(24, 24, 27, 0.30));
+}
+.finale-balloon-right img {
+  width: clamp(138px, 20.5vw, 248px);
+}
+
+@media (max-width: 680px) {
+  .finale-banner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+  }
+  .finale-text-box {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+  .finale-balloon-left {
+    order: 2;
+    justify-self: end;
+  }
+  .finale-balloon-right {
+    order: 3;
+    justify-self: start;
+  }
+  .finale-line { font-size: clamp(2.15rem, 11vw, 3.2rem); }
+  .finale-line-name { font-size: clamp(2.65rem, 13vw, 3.9rem); }
+  .finale-balloon img { width: clamp(112px, 34vw, 152px); }
+  .finale-balloon-right img { width: clamp(130px, 40vw, 178px); }
+}
+
+@keyframes finale-float {
+  0%   { opacity: 0; transform: translate3d(0, 44vh, 0) scale(0.32) rotate(-6deg); }
+  14%  { opacity: 1; transform: translate3d(0, -2vh, 0) scale(1.08) rotate(2deg); }
+  22%  { opacity: 1; transform: translate3d(0, 0.5vh, 0) scale(0.98) rotate(-1deg); }
+  32%  { opacity: 1; transform: translate3d(0, -1vh, 0) scale(1.02) rotate(1deg); }
+  78%  { opacity: 1; transform: translate3d(0, -2.5vh, 0) scale(1) rotate(-0.8deg); }
+  100% { opacity: 0; transform: translate3d(0, -48vh, 0) scale(0.86) rotate(4deg); }
+}
+
+@keyframes finale-wave {
+  0%   { transform: translateY(0) rotate(var(--yr, -3deg)) scale(1); }
+  100% { transform: translateY(-13px) rotate(calc(var(--yr, -3deg) * -1.15)) scale(1.09); }
+}
+
+@keyframes finale-sway-left {
+  0%   { transform: translateY(4px) rotate(-8deg); }
+  100% { transform: translateY(-14px) rotate(5deg); }
+}
+
+@keyframes finale-sway-right {
+  0%   { transform: translateY(-10px) rotate(8deg); }
+  100% { transform: translateY(8px) rotate(-5deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .yippie-wrap, .foil-balloon-wrap {
     animation: gag-fade-simple 1.35s ease forwards !important;
   }
-  .yippie-ch, .yippie-spark, .foil-balloon-sway {
+  .finale-banner {
+    animation: gag-fade-simple 4s ease forwards !important;
+  }
+  .yippie-ch, .yippie-spark, .foil-balloon-sway,
+  .finale-ch, .finale-balloon-left, .finale-balloon-right {
     animation: none !important;
   }
 }
