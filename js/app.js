@@ -49,6 +49,133 @@
     toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
   }
 
+  /* ---------- Verspielte Antwort-Gags (Konfetti + YIPPIE!!!! / Alufolien-Ballon) ---------- */
+  var activeGagEl = null;
+  var activeGagTimer = null;
+
+  function clearGag() {
+    clearTimeout(activeGagTimer);
+    if (activeGagEl && activeGagEl.parentNode) activeGagEl.parentNode.removeChild(activeGagEl);
+    activeGagEl = null;
+  }
+
+  function burstConfetti(big) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var c = document.createElement("canvas");
+    c.className = "confetti";
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    document.body.appendChild(c);
+    var ctx = c.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    var cols = ["#FF4D6D", "#FF9F1C", "#FACC15", "#2EC4B6", "#3A86FF", "#8338EC", "#22C55E", "#EC4899"];
+    var count = big ? 140 : 85;
+    var ps = [];
+    for (var i = 0; i < count; i++) {
+      var fromSide = i % 3 !== 0;
+      var startX = fromSide ? (i % 2 === 0 ? w * 0.15 : w * 0.85) : w * (0.25 + Math.random() * 0.5);
+      var spreadVx = fromSide ? (i % 2 === 0 ? 3 + Math.random() * 9 : -3 - Math.random() * 9) : (Math.random() - 0.5) * 13;
+      ps.push({
+        x: startX + (Math.random() - 0.5) * 40,
+        y: h * (0.42 + Math.random() * 0.22),
+        vx: spreadVx,
+        vy: -7 - Math.random() * (big ? 11 : 8.5),
+        sz: 5 + Math.random() * 6.5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.28,
+        shape: i % 5 === 0 ? "circle" : (i % 4 === 0 ? "ribbon" : "rect"),
+        col: cols[i % cols.length]
+      });
+    }
+
+    var frame = 0;
+    var maxFrames = big ? 130 : 100;
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+      var alpha = frame > maxFrames - 24 ? Math.max(0, (maxFrames - frame) / 24) : 1;
+      ctx.globalAlpha = alpha;
+      for (var j = 0; j < ps.length; j++) {
+        var p = ps[j];
+        p.x += p.vx;
+        p.vx *= 0.988;
+        p.y += p.vy;
+        p.vy += 0.30;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.col;
+        if (p.shape === "circle") {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.sz * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.shape === "ribbon") {
+          ctx.fillRect(-p.sz * 0.75, -p.sz * 0.22, p.sz * 1.5, p.sz * 0.44);
+        } else {
+          ctx.fillRect(-p.sz / 2, -p.sz * 0.34, p.sz, p.sz * 0.68);
+        }
+        ctx.restore();
+      }
+      if (++frame < maxFrames) requestAnimationFrame(tick);
+      else if (c.parentNode) c.parentNode.removeChild(c);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function showYippieGag() {
+    clearGag();
+    var stage = document.createElement("div");
+    stage.className = "gag-stage";
+    stage.setAttribute("aria-hidden", "true");
+
+    var chars = "YIPPIE!!!!".split("");
+    var palette = ["#FF4D6D", "#FF9F1C", "#EAB308", "#22C55E", "#06B6D4", "#6366F1", "#EC4899", "#F97316", "#10B981", "#3B82F6"];
+    var tilts = [-8, 5, -5, 7, -6, 6, -9, 8, -7, 10];
+    var lettersHtml = chars.map(function (ch, idx) {
+      return '<span class="yippie-ch" style="--yc:' + palette[idx % palette.length] +
+        ";--yd:" + (idx * 42) + "ms;--yr:" + tilts[idx % tilts.length] + 'deg">' + ch + "</span>";
+    }).join("");
+
+    var starSvg = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5 14.9 9.1 22.5 12 14.9 14.9 12 22.5 9.1 14.9 1.5 12 9.1 9.1Z"/></svg>';
+    var sparks = [
+      { top: "-28px", left: "-16px", c: "#FACC15", d: "60ms" },
+      { top: "-36px", left: "46%", c: "#FF4D6D", d: "180ms" },
+      { top: "-22px", right: "-18px", c: "#38BDF8", d: "110ms" },
+      { bottom: "-24px", left: "12%", c: "#4ADE80", d: "220ms" },
+      { bottom: "-30px", right: "14%", c: "#FB923C", d: "140ms" }
+    ];
+    var sparksHtml = sparks.map(function (sp) {
+      var pos = (sp.top ? "top:" + sp.top + ";" : "") + (sp.bottom ? "bottom:" + sp.bottom + ";" : "") +
+        (sp.left ? "left:" + sp.left + ";" : "") + (sp.right ? "right:" + sp.right + ";" : "");
+      return '<span class="yippie-spark" style="' + pos + "--sc:" + sp.c + ";--sd:" + sp.d + '">' + starSvg + "</span>";
+    }).join("");
+
+    stage.innerHTML = '<div class="yippie-wrap"><div class="yippie-word">' + lettersHtml + "</div>" + sparksHtml + "</div>";
+    document.body.appendChild(stage);
+    activeGagEl = stage;
+    activeGagTimer = setTimeout(clearGag, 2050);
+  }
+
+  function showFailBalloonGag() {
+    clearGag();
+    var stage = document.createElement("div");
+    stage.className = "gag-stage";
+    stage.setAttribute("aria-hidden", "true");
+    stage.innerHTML =
+      '<div class="foil-balloon-wrap">' +
+        '<div class="foil-balloon-sway">' +
+          '<img class="foil-balloon-img" src="assets/fail-balloon.webp" alt="" decoding="async">' +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(stage);
+    activeGagEl = stage;
+    activeGagTimer = setTimeout(clearGag, 2850);
+  }
+
   /* ---------- Theme (Standard Light Mode; Dark nur nach Klick) ---------- */
   function initTheme() {
     var btn = $("#theme-btn"); if (!btn) return;
@@ -508,16 +635,19 @@
     /* Nur echte Antworten werden im localStorage gespeichert; hintOpen bleibt flüchtig */
     var rawSaved = store.get("reihenfolge:arena", {});
     var state = {};
-    Object.keys(rawSaved).forEach(function (k) {
-      var entry = rawSaved[k];
-      if (entry && (entry.pick === "imp" || entry.pick === "eq")) {
-        state[k] = {
-          pick: entry.pick,
-          ok: (entry.pick === "imp") === TASKS[+k].important,
-          bonusPick: entry.bonusPick === "1" || entry.bonusPick === "0" ? entry.bonusPick : null
-        };
-      }
-    });
+    if (rawSaved && typeof rawSaved === "object") {
+      Object.keys(rawSaved).forEach(function (k) {
+        var idx = +k;
+        var entry = rawSaved[k];
+        if (TASKS[idx] && entry && (entry.pick === "imp" || entry.pick === "eq")) {
+          state[idx] = {
+            pick: entry.pick,
+            ok: (entry.pick === "imp") === TASKS[idx].important,
+            bonusPick: entry.bonusPick === "1" || entry.bonusPick === "0" ? entry.bonusPick : null
+          };
+        }
+      });
+    }
 
     var hintOpen = {};
     var cur = 0;
@@ -633,9 +763,17 @@
         $$("[data-b]", fb).forEach(function (bb) {
           bb.addEventListener("click", function () {
             if (!state[cur] || state[cur].bonusPick != null) return;
-            state[cur].bonusPick = bb.getAttribute("data-b");
+            var bVal = bb.getAttribute("data-b");
+            var bOk = (bVal === "1") === TASKS[cur].rep;
+            state[cur].bonusPick = bVal;
             persist();
             drawCard();
+            if (bOk) {
+              burstConfetti(false);
+              showYippieGag();
+            } else {
+              showFailBalloonGag();
+            }
           });
         });
 
@@ -664,8 +802,15 @@
       persist();
       drawCard();
       var nowDone = updateProgress();
-      if (nowDone === TASKS.length && prevDone < TASKS.length) {
-        toast("Alle 12 Aufgaben richtig gelöst.");
+      if (isRight) {
+        var justFinishedAll = nowDone === TASKS.length && prevDone < TASKS.length;
+        burstConfetti(justFinishedAll);
+        showYippieGag();
+        if (justFinishedAll) {
+          toast("Alle 12 Aufgaben richtig gelöst.");
+        }
+      } else {
+        showFailBalloonGag();
       }
     }
 

@@ -9,9 +9,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318181B'/%3E%3Cpath d='M18 24h28m0 0-7-7m7 7-7 7M46 40H18m0 0 7-7m-7 7 7 7' fill='none' stroke='%23FAF9F6' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <link rel="stylesheet" href="css/style.css">
+<link rel="preload" as="image" href="assets/fail-balloon.webp">
 <script>
   /* Standard ist Light Mode; Dark Mode nur nach expliziter Wahl über den Schalter */
   try {
@@ -192,7 +193,9 @@
               <p>Jeder der 3 Plätze hat ein eigenes Amt (Namensschild).</p>
               <p class="twin-proof">
                 <span class="proof-lbl">Tausch-Test (Dekan, Prodekan):</span>
-                <span class="tex" data-tex="(\text{Müller},\, \text{Maier}) \neq (\text{Maier},\, \text{Müller})" aria-label="Dekan Müller und Prodekan Maier ist ungleich Dekan Maier und Prodekan Müller"></span>.
+                <span class="tex" data-tex="(\text{Müller},\, \text{Maier})" aria-label="Dekan Müller und Prodekan Maier"></span>
+                <span class="tex" data-tex="\neq" aria-label="ist ungleich"></span>
+                <span class="tex" data-tex="(\text{Maier},\, \text{Müller})" aria-label="Dekan Maier und Prodekan Müller"></span>.
                 Anderes Ergebnis.
               </p>
             </div>
@@ -202,7 +205,9 @@
               <p>Alle 3 sitzen gleichberechtigt am selben Tisch (ein Sack).</p>
               <p class="twin-proof">
                 <span class="proof-lbl">Tausch-Test:</span>
-                <span class="tex" data-tex="\{\text{Müller},\, \text{Maier},\, \text{Klein}\} = \{\text{Maier},\, \text{Müller},\, \text{Klein}\}" aria-label="Menge Müller, Maier, Klein ist gleich Menge Maier, Müller, Klein"></span>.
+                <span class="tex" data-tex="\{\text{Müller},\, \text{Maier},\, \text{Klein}\}" aria-label="Menge Müller, Maier, Klein"></span>
+                <span class="tex" data-tex="=" aria-label="ist gleich"></span>
+                <span class="tex" data-tex="\{\text{Maier},\, \text{Müller},\, \text{Klein}\}" aria-label="Menge Maier, Müller, Klein"></span>.
                 Exakt dieselbe Gruppe.
               </p>
             </div>
@@ -221,7 +226,9 @@
               <p>Du kannst die Würfel unterscheiden (Etikett: „rot“ und „blau“).</p>
               <p class="twin-proof">
                 <span class="proof-lbl">Tausch-Test:</span>
-                <span class="tex" data-tex="(\text{Rot } 2,\, \text{Blau } 5) \neq (\text{Rot } 5,\, \text{Blau } 2)" aria-label="Rot 2 und Blau 5 ist ungleich Rot 5 und Blau 2"></span>.
+                <span class="tex" data-tex="(\text{Rot } 2,\, \text{Blau } 5)" aria-label="Rot 2 und Blau 5"></span>
+                <span class="tex" data-tex="\neq" aria-label="ist ungleich"></span>
+                <span class="tex" data-tex="(\text{Rot } 5,\, \text{Blau } 2)" aria-label="Rot 5 und Blau 2"></span>.
                 Zwei verschiedene Ausgänge.
               </p>
             </div>
@@ -250,7 +257,9 @@
               <p>Platz 1, Platz 2 und Platz 3 sind verschiedene Medaillen.</p>
               <p class="twin-proof">
                 <span class="proof-lbl">Tausch-Test:</span>
-                <span class="tex" data-tex="(1.\text{ Lena},\, 2.\text{ Tom}) \neq (1.\text{ Tom},\, 2.\text{ Lena})" aria-label="Erster Platz Lena, zweiter Platz Tom ist ungleich erster Platz Tom, zweiter Platz Lena"></span>.
+                <span class="tex" data-tex="(1.\text{ Lena},\, 2.\text{ Tom})" aria-label="Erster Platz Lena, zweiter Platz Tom"></span>
+                <span class="tex" data-tex="\neq" aria-label="ist ungleich"></span>
+                <span class="tex" data-tex="(1.\text{ Tom},\, 2.\text{ Lena})" aria-label="Erster Platz Tom, zweiter Platz Lena"></span>.
                 Lena wäre nicht begeistert.
               </p>
             </div>
@@ -260,7 +269,9 @@
               <p>Hauptsache dabei: Alle 3 bekommen dasselbe Ticket (ein Sack).</p>
               <p class="twin-proof">
                 <span class="proof-lbl">Tausch-Test:</span>
-                <span class="tex" data-tex="\{\text{Lena},\, \text{Tom},\, \text{Ali}\} = \{\text{Tom},\, \text{Lena},\, \text{Ali}\}" aria-label="Menge Lena, Tom, Ali ist gleich Menge Tom, Lena, Ali"></span>.
+                <span class="tex" data-tex="\{\text{Lena},\, \text{Tom},\, \text{Ali}\}" aria-label="Menge Lena, Tom, Ali"></span>
+                <span class="tex" data-tex="=" aria-label="ist gleich"></span>
+                <span class="tex" data-tex="\{\text{Tom},\, \text{Lena},\, \text{Ali}\}" aria-label="Menge Tom, Lena, Ali"></span>.
                 Dieselben 3 im Finale.
               </p>
             </div>
@@ -355,7 +366,7 @@
         <article class="trap-item">
           <p class="trap-num">Falle 02 — Gruppen aufteilen (Blatt 8, A38)</p>
           <p class="trap-myth">„12 Personen auf Bedingung A (6) und Bedingung B (6) aufteilen – da stehen doch Namen an den Gruppen?“</p>
-          <p class="trap-truth"><strong>Genau hinschauen:</strong> Du wählst einfach 6 Leute für Bedingung A aus – der Rest landet automatisch in B. <em>Innerhalb</em> von Bedingung A ist egal, wen du zuerst ausgesucht hast. Tausch-Test in Gruppe A: <span class="tex" data-tex="\{\text{Anna},\, \text{Ben},\, \ldots\} = \{\text{Ben},\, \text{Anna},\, \ldots\}" aria-label="Menge Anna, Ben und so weiter ist gleich Menge Ben, Anna und so weiter"></span>. Also: <strong>Reihenfolge egal</strong>, <span class="tex" data-tex="\binom{12}{6}" aria-label="12 über 6"></span>.</p>
+          <p class="trap-truth"><strong>Genau hinschauen:</strong> Du wählst einfach 6 Leute für Bedingung A aus – der Rest landet automatisch in B. <em>Innerhalb</em> von Bedingung A ist egal, wen du zuerst ausgesucht hast. Tausch-Test in Gruppe A: <span class="tex" data-tex="\{\text{Anna},\, \text{Ben},\, \ldots\}" aria-label="Menge Anna, Ben und so weiter"></span> <span class="tex" data-tex="=" aria-label="ist gleich"></span> <span class="tex" data-tex="\{\text{Ben},\, \text{Anna},\, \ldots\}" aria-label="Menge Ben, Anna und so weiter"></span>. Also: <strong>Reihenfolge egal</strong>, <span class="tex" data-tex="\binom{12}{6}" aria-label="12 über 6"></span>.</p>
         </article>
 
         <article class="trap-item">
@@ -509,6 +520,6 @@
 </footer>
 
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="js/app.js"></script>
+<script defer src="js/app.js"></script>
 </body>
 </html>
